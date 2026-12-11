@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PosiShen立場表態板</title>
+    <title>PosiShen</title>
 
     <!-- Font Awesome 6.5.1 (全面使用) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -61,12 +61,13 @@
         }
 
         header h1 {
-            font-size: 2.1rem;
+            font-size: 2.2rem;
             color: var(--brand-dark);
             margin: 0 0 6px 0;
             display: inline-flex;
             align-items: center;
             gap: 10px;
+            letter-spacing: 0.5px;
         }
 
         .header-sub {
@@ -126,9 +127,7 @@
             transition: all 0.16s;
         }
 
-        .btn-ui:hover {
-            background: #e2e8f0;
-        }
+        .btn-ui:hover { background: #e2e8f0; }
 
         .btn-ui.active {
             background: var(--brand-soft);
@@ -143,9 +142,7 @@
             box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
         }
 
-        .btn-ui.primary:hover {
-            background: var(--brand-dark);
-        }
+        .btn-ui.primary:hover { background: var(--brand-dark); }
 
         .btn-ui.danger {
             color: var(--rose);
@@ -153,9 +150,7 @@
             background: #fef2f2;
         }
 
-        .btn-ui.danger:hover {
-            background: #fee2e2;
-        }
+        .btn-ui.danger:hover { background: #fee2e2; }
 
         /* 議題切換條 */
         .topic-strip {
@@ -232,7 +227,7 @@
         }
 
         /* ==========================================
-           立場定位畫布 (1D 光譜 / 四象限 / XY雙軸 / 三向)
+           立場定位畫布 (6 種型態)
            ========================================== */
         .board-wrapper {
             position: relative;
@@ -250,11 +245,9 @@
             touch-action: none;
         }
 
-        .board-surface.interactive {
-            cursor: crosshair;
-        }
+        .board-surface.interactive { cursor: crosshair; }
 
-        /* 1. 雙端光譜 (1D Spectrum) */
+        /* 1. 雙端光譜 */
         .board-spectrum {
             height: 180px;
             background: linear-gradient(90deg, rgba(239, 68, 68, 0.14) 0%, rgba(241, 245, 249, 0.7) 50%, rgba(16, 185, 129, 0.16) 100%);
@@ -301,7 +294,7 @@
         .spectrum-end-label.center { left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.8rem; }
         .spectrum-end-label.right { right: 14px; color: #059669; }
 
-        /* 2. 三區立場光譜 (3 Zones) */
+        /* 2. 三區立場光譜 */
         .board-three {
             height: 200px;
             display: grid;
@@ -316,9 +309,12 @@
             justify-content: center;
             padding-top: 14px;
             font-weight: 700;
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             border-right: 1px dashed #cbd5e1;
             pointer-events: none;
+            text-align: center;
+            padding-left: 4px;
+            padding-right: 4px;
         }
 
         .zone-col:last-child { border-right: none; }
@@ -326,7 +322,20 @@
         .zone-col.z-mid { background: rgba(148, 163, 184, 0.08); color: #475569; }
         .zone-col.z-right { background: rgba(16, 185, 129, 0.09); color: #059669; }
 
-        /* 3. 四象限立場板 (2x2 Four Quadrants) */
+        /* 3. 五階刻度光譜 */
+        .board-five {
+            height: 210px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .zone-col.z-f1 { background: rgba(239, 68, 68, 0.11); color: #b91c1c; }
+        .zone-col.z-f2 { background: rgba(249, 115, 22, 0.09); color: #c2410c; }
+        .zone-col.z-f3 { background: rgba(148, 163, 184, 0.09); color: #475569; }
+        .zone-col.z-f4 { background: rgba(59, 130, 246, 0.09); color: #1d4ed8; }
+        .zone-col.z-f5 { background: rgba(16, 185, 129, 0.11); color: #047857; }
+
+        /* 4. 四象限立場板 (2x2) */
         .board-quad-cards {
             height: 360px;
             display: grid;
@@ -363,11 +372,10 @@
             font-size: 0.9rem;
         }
 
-        /* 4. 雙軸 XY 座標象限 */
+        /* 5. 雙軸 XY 座標象限 */
         .board-xy {
             height: 380px;
-            background:
-                radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.06) 0%, rgba(248, 250, 252, 0.9) 75%);
+            background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.06) 0%, rgba(248, 250, 252, 0.9) 75%);
         }
 
         .xy-axis-h {
@@ -410,6 +418,71 @@
         .xy-label.left { left: 12px; top: 50%; transform: translateY(-50%); color: #dc2626; }
         .xy-label.right { right: 12px; top: 50%; transform: translateY(-50%); color: #059669; }
 
+        /* 6. 同心圓共識靶心 (正方形確保圓形比例一致) */
+        .board-bullseye-outer {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        .board-bullseye {
+            width: 100%;
+            max-width: 390px;
+            aspect-ratio: 1 / 1;
+            background: #f8fafc;
+        }
+
+        .ring-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            pointer-events: none;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .ring-outer {
+            width: 96%;
+            height: 96%;
+            background: rgba(245, 158, 11, 0.09);
+            border: 2px dashed rgba(245, 158, 11, 0.45);
+        }
+
+        .ring-mid {
+            width: 64%;
+            height: 64%;
+            background: rgba(59, 130, 246, 0.1);
+            border: 2px dashed rgba(59, 130, 246, 0.45);
+        }
+
+        .ring-inner {
+            width: 32%;
+            height: 32%;
+            background: rgba(16, 185, 129, 0.16);
+            border: 2px solid rgba(16, 185, 129, 0.55);
+            align-items: center;
+        }
+
+        .ring-label {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2px 9px;
+            border-radius: 50px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .ring-inner .ring-label {
+            margin-top: 0;
+            color: #047857;
+        }
+        .ring-mid .ring-label { color: #1d4ed8; }
+        .ring-outer .ring-label { color: #b45309; }
+
         /* 圓點圖層與定位圓點 */
         .dots-layer {
             position: absolute;
@@ -435,8 +508,8 @@
         }
 
         .stance-dot:hover {
-            transform: translate(-50%, -50%) scale(1.25);
-            z-index: 20;
+            transform: translate(-50%, -50%) scale(1.3);
+            z-index: 28;
         }
 
         .stance-dot.my-dot {
@@ -476,7 +549,69 @@
             transition: left 0.4s ease, top 0.4s ease;
         }
 
-        /* 選點詳情氣泡 */
+        /* 懸停定位點時顯示姓名與理由之浮動氣泡 */
+        .dot-hover-tooltip {
+            position: absolute;
+            z-index: 40;
+            background: rgba(30, 41, 59, 0.96);
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 14px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+            pointer-events: none;
+            min-width: 160px;
+            max-width: 260px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            transform: translate(-50%, calc(-100% - 14px));
+        }
+
+        .dot-hover-tooltip.show { display: flex; }
+
+        .dot-hover-tooltip.below {
+            transform: translate(-50%, 16px);
+        }
+
+        .dot-hover-tooltip.align-left {
+            transform: translate(-15%, calc(-100% - 14px));
+        }
+        .dot-hover-tooltip.below.align-left {
+            transform: translate(-15%, 16px);
+        }
+
+        .dot-hover-tooltip.align-right {
+            transform: translate(-85%, calc(-100% - 14px));
+        }
+        .dot-hover-tooltip.below.align-right {
+            transform: translate(-85%, 16px);
+        }
+
+        .tooltip-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .tooltip-zone {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 50px;
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .tooltip-reason {
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        /* 點擊固定詳情條 (適合觸控白板) */
         .dot-detail-bar {
             margin-top: 12px;
             background: #f8fafc;
@@ -490,14 +625,12 @@
             font-size: 0.9rem;
         }
 
-        .dot-detail-bar.show {
-            display: flex;
-        }
+        .dot-detail-bar.show { display: flex; }
 
         /* 區間人數統計條 */
         .zone-stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
             gap: 10px;
             margin-top: 16px;
         }
@@ -514,7 +647,7 @@
         }
 
         .zone-stat-name {
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 700;
             color: var(--text-main);
             display: flex;
@@ -523,7 +656,7 @@
         }
 
         .zone-stat-val {
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--brand-dark);
         }
@@ -531,7 +664,7 @@
         .blind-placeholder {
             position: absolute;
             inset: 0;
-            background: rgba(248, 250, 252, 0.85);
+            background: rgba(248, 250, 252, 0.86);
             backdrop-filter: blur(5px);
             display: flex;
             flex-direction: column;
@@ -541,6 +674,7 @@
             color: var(--text-muted);
             font-weight: 700;
             z-index: 18;
+            border-radius: 20px;
         }
 
         /* ==========================================
@@ -831,7 +965,7 @@
         }
 
         /* ==========================================
-           通用彈窗 (新增議題 & 立場名單)
+           通用彈窗 & 模板膠囊庫
            ========================================== */
         .modal-overlay {
             position: fixed;
@@ -852,8 +986,8 @@
             border-radius: 24px;
             padding: 22px;
             width: 100%;
-            max-width: 540px;
-            max-height: 88vh;
+            max-width: 580px;
+            max-height: 90vh;
             overflow-y: auto;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
         }
@@ -891,6 +1025,52 @@
 
         .icon-btn:hover { background: #f1f5f9; }
 
+        .template-presets-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+
+        .template-presets-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .template-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .template-chip {
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: var(--text-main);
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s;
+        }
+
+        .template-chip:hover {
+            border-color: var(--brand-color);
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+        }
+
         .form-field { margin-bottom: 12px; }
         .form-field label {
             display: block;
@@ -917,6 +1097,12 @@
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
+        }
+
+        .five-col-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 8px;
         }
 
         .form-error-msg {
@@ -1069,10 +1255,12 @@
            ========================================== */
         @media (max-width: 640px) {
             body { padding: 12px 12px 84px 12px; }
-            header h1 { font-size: 1.55rem; }
+            header h1 { font-size: 1.75rem; }
             .card-panel { padding: 15px 14px; border-radius: 18px; }
             .topic-title { font-size: 1.2rem; }
             .board-quad-cards, .board-xy { height: 290px; }
+            .board-bullseye { max-width: 280px; }
+            .zone-col { font-size: 0.72rem; }
             .quad-label-pill { font-size: 0.78rem; padding: 3px 8px; }
             .xy-label { font-size: 0.74rem; padding: 3px 8px; }
             .spectrum-end-label { font-size: 0.8rem; padding: 3px 9px; }
@@ -1163,7 +1351,7 @@
 
     <!-- 網頁標題 -->
     <header>
-        <h1><i class="fa-solid fa-compass"></i> PosiShen立場表態板</h1>
+        <h1><i class="fa-solid fa-compass"></i> PosiShen</h1>
         <p class="header-sub" id="header-sub">光譜與象限即時立場定位系統</p>
     </header>
 
@@ -1199,7 +1387,7 @@
                 <div class="panel-toolbar">
                     <div class="toolbar-group">
                         <button type="button" class="btn-ui primary" onclick="openCreateTopicModal()">
-                            <i class="fa-solid fa-plus"></i> 新增立場議題
+                            <i class="fa-solid fa-plus"></i> 新增立場議題 / 模板
                         </button>
                         <button type="button" class="btn-ui" id="btn-lock-topic" onclick="toggleTopicLock()">
                             <i class="fa-solid fa-lock-open"></i> 開放定位中
@@ -1208,7 +1396,7 @@
                             <i class="fa-solid fa-eye"></i> 顯示落點
                         </button>
                         <button type="button" class="btn-ui" id="btn-toggle-names" onclick="toggleShowNames()">
-                            <i class="fa-solid fa-user-secret"></i> 匿名圓點
+                            <i class="fa-solid fa-user-secret"></i> 簡潔圓點
                         </button>
                     </div>
                     <div class="toolbar-group">
@@ -1253,14 +1441,21 @@
         <p class="copyright">Copyright &copy; Liyuchiutiger Gongminshen</p>
     </footer>
 
-    <!-- 新增立場議題彈窗 -->
+    <!-- 新增立場議題與模板彈窗 -->
     <div class="modal-overlay" id="create-topic-modal" onmousedown="if(event.target===this) closeCreateTopicModal()">
         <div class="modal-card">
             <div class="modal-header">
-                <h3><i class="fa-solid fa-compass"></i> 新增立場議題</h3>
+                <h3><i class="fa-solid fa-wand-magic-sparkles"></i> 新增立場議題 / 套用模板</h3>
                 <button type="button" class="icon-btn" onclick="closeCreateTopicModal()" style="border-radius:50%;">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
+            </div>
+
+            <div class="template-presets-box">
+                <div class="template-presets-title">
+                    <i class="fa-solid fa-layer-group"></i> 一鍵套用常用模板（套用後可再修改文字）
+                </div>
+                <div class="template-chips" id="template-chips"></div>
             </div>
 
             <div class="form-error-msg" id="create-topic-error">
@@ -1272,9 +1467,11 @@
                 <label for="new-topic-mode">表態板型態</label>
                 <select id="new-topic-mode" onchange="handleTopicModeChange()">
                     <option value="spectrum">雙端光譜（例如：不同意 ↔ 同意）</option>
-                    <option value="quad_cards">四象限立場（非常同意 / 同意 / 不同意 / 非常不同意）</option>
-                    <option value="xy_quadrant">雙軸 XY 座標象限（雙向維度定位）</option>
-                    <option value="three_zone">三區立場光譜（反對 / 中立 / 支持）</option>
+                    <option value="three_zone">三區立場光譜（例如：反對 / 中立 / 支持）</option>
+                    <option value="five_scale">五階刻度光譜（非常不同意～非常同意）</option>
+                    <option value="quad_cards">四象限立場 2×2（非常同意 / 同意 / 不同意 / 非常不同意）</option>
+                    <option value="xy_quadrant">雙軸 XY 座標象限（二維軸向定位）</option>
+                    <option value="bullseye">同心圓共識靶心（核心認同度定位）</option>
                 </select>
             </div>
 
@@ -1298,6 +1495,32 @@
                 <div class="form-field" id="cfg-mid-field">
                     <label for="cfg-mid-label">中間標籤（選填）</label>
                     <input type="text" id="cfg-mid-label" maxlength="16" value="中立">
+                </div>
+            </div>
+
+            <!-- 五階刻度設定 -->
+            <div id="cfg-five-fields" style="display:none;">
+                <div class="five-col-inputs">
+                    <div class="form-field">
+                        <label for="cfg-f1">第 1 階</label>
+                        <input type="text" id="cfg-f1" maxlength="12" value="非常不同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-f2">第 2 階</label>
+                        <input type="text" id="cfg-f2" maxlength="12" value="不同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-f3">第 3 階</label>
+                        <input type="text" id="cfg-f3" maxlength="12" value="普通中立">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-f4">第 4 階</label>
+                        <input type="text" id="cfg-f4" maxlength="12" value="同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-f5">第 5 階</label>
+                        <input type="text" id="cfg-f5" maxlength="12" value="非常同意">
+                    </div>
                 </div>
             </div>
 
@@ -1345,6 +1568,24 @@
                 </div>
             </div>
 
+            <!-- 同心圓共識靶心設定 -->
+            <div id="cfg-bullseye-fields" style="display:none;">
+                <div class="form-field">
+                    <label for="cfg-b-inner">內圈（核心位置）</label>
+                    <input type="text" id="cfg-b-inner" maxlength="16" value="高度認同">
+                </div>
+                <div class="two-col-inputs">
+                    <div class="form-field">
+                        <label for="cfg-b-mid">中圈</label>
+                        <input type="text" id="cfg-b-mid" maxlength="16" value="部分認同">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-b-outer">外圈</label>
+                        <input type="text" id="cfg-b-outer" maxlength="16" value="保留觀望">
+                    </div>
+                </div>
+            </div>
+
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
                 <button type="button" class="btn-ui" onclick="closeCreateTopicModal()">取消</button>
                 <button type="button" class="btn-ui primary" onclick="confirmCreateTopic()">
@@ -1369,7 +1610,7 @@
 
     <script>
         // ==========================================
-        // 全域狀態與模式判斷
+        // 全域狀態、模式與模板庫
         // ==========================================
         const urlParams = new URLSearchParams(window.location.search);
         const targetHostId = urlParams.get('host');
@@ -1387,10 +1628,88 @@
 
         const modeMeta = {
             spectrum: { label: '雙端光譜', icon: 'fa-sliders' },
+            three_zone: { label: '三區立場', icon: 'fa-columns' },
+            five_scale: { label: '五階刻度', icon: 'fa-chart-bar' },
             quad_cards: { label: '四象限立場', icon: 'fa-table-cells-large' },
             xy_quadrant: { label: '雙軸座標', icon: 'fa-crosshairs' },
-            three_zone: { label: '三區立場', icon: 'fa-columns' }
+            bullseye: { label: '共識靶心', icon: 'fa-bullseye' }
         };
+
+        // 9 組快速套用模板
+        const templatePresets = [
+            {
+                key: 'agree_spectrum',
+                name: '同意度光譜',
+                icon: 'fa-sliders',
+                mode: 'spectrum',
+                title: '你是否支持這項提案？',
+                labels: { left: '不同意', mid: '中立', right: '同意' }
+            },
+            {
+                key: 'four_agree',
+                name: '四象限表態',
+                icon: 'fa-table-cells-large',
+                mode: 'quad_cards',
+                title: '對於這個想法，你的立場偏向哪一區？',
+                labels: { tl: '非常同意', tr: '同意', bl: '不同意', br: '非常不同意' }
+            },
+            {
+                key: 'five_likert',
+                name: '五階量表',
+                icon: 'fa-chart-bar',
+                mode: 'five_scale',
+                title: '你對今天課程內容的掌握程度為何？',
+                labels: { f1: '完全不懂', f2: '有點吃力', f3: '普通尚可', f4: '大致理解', f5: '完全掌握' }
+            },
+            {
+                key: 'eisenhower',
+                name: '重要 × 急迫',
+                icon: 'fa-clock',
+                mode: 'xy_quadrant',
+                title: '這項工作任務的優先順序定位',
+                labels: { left: '不急迫', right: '很急迫', top: '很重要', bottom: '較不重要' }
+            },
+            {
+                key: 'stance_confidence',
+                name: '立場 × 把握度',
+                icon: 'fa-crosshairs',
+                mode: 'xy_quadrant',
+                title: '這項政策對大多數人來說利大於弊',
+                labels: { left: '不同意', right: '同意', top: '非常確定', bottom: '還在猶豫' }
+            },
+            {
+                key: 'mood_meter',
+                name: '情緒能量象限',
+                icon: 'fa-face-smile',
+                mode: 'xy_quadrant',
+                title: '你此刻的身心狀態與能量位於哪裡？',
+                labels: { left: '負向煩躁', right: '正向愉快', top: '能量滿滿', bottom: '疲憊放鬆' }
+            },
+            {
+                key: 'idea_matrix',
+                name: '創意 × 可行性',
+                icon: 'fa-lightbulb',
+                mode: 'xy_quadrant',
+                title: '針對這個提案點子的綜合評估',
+                labels: { left: '保守傳統', right: '大膽創新', top: '容易執行', bottom: '執行困難' }
+            },
+            {
+                key: 'three_debate',
+                name: '三向辯論分流',
+                icon: 'fa-scale-balanced',
+                mode: 'three_zone',
+                title: '你支持全面取消紙本聯絡簿嗎？',
+                labels: { left: '反對取消', mid: '雙軌並行', right: '支持取消' }
+            },
+            {
+                key: 'consensus_target',
+                name: '共識靶心圖',
+                icon: 'fa-bullseye',
+                mode: 'bullseye',
+                title: '這個解決方案有多貼近我們的核心目標？',
+                labels: { inner: '高度認同', mid: '部分認同', outer: '保留觀望' }
+            }
+        ];
 
         const defaultTopics = [
             {
@@ -1401,7 +1720,7 @@
                 isLocked: false,
                 showResults: true,
                 showNames: false,
-                positions: {} // participantId -> { participantId, name, x, y, reason, updatedAt }
+                positions: {}
             },
             {
                 id: 'topic-demo-2',
@@ -1418,6 +1737,26 @@
                 mode: 'xy_quadrant',
                 title: '班級推動「無手機自律公約」評估',
                 labels: { left: '不同意', right: '同意', top: '執行容易', bottom: '執行困難' },
+                isLocked: false,
+                showResults: true,
+                showNames: false,
+                positions: {}
+            },
+            {
+                id: 'topic-demo-4',
+                mode: 'five_scale',
+                title: '我對目前專題分組的進行方向感到滿意',
+                labels: { f1: '非常不同意', f2: '不同意', f3: '普通中立', f4: '同意', f5: '非常同意' },
+                isLocked: false,
+                showResults: true,
+                showNames: false,
+                positions: {}
+            },
+            {
+                id: 'topic-demo-5',
+                mode: 'bullseye',
+                title: '這個方案有多貼近我們班級的核心共識？',
+                labels: { inner: '高度認同', mid: '部分認同', outer: '保留觀望' },
                 isLocked: false,
                 showResults: true,
                 showNames: false,
@@ -1450,7 +1789,7 @@
         let syncedTopic = null;
         let syncedPositions = [];
         let localStateVersion = 0;
-        let studentDraftPos = null; // { x, y }
+        let studentDraftPos = null;
         let lastRenderedTopicKey = '';
         let isDraggingPin = false;
         let connectTimeoutTimer = null;
@@ -1472,13 +1811,13 @@
         // ==========================================
         function saveHostState() {
             try {
-                sessionStorage.setItem('posi_board_state', JSON.stringify(boardState));
+                sessionStorage.setItem('posi_board_state_v2', JSON.stringify(boardState));
             } catch (e) {}
         }
 
         function loadHostState() {
             try {
-                const raw = sessionStorage.getItem('posi_board_state');
+                const raw = sessionStorage.getItem('posi_board_state_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.topics)) {
@@ -1508,6 +1847,7 @@
                 document.getElementById('file-protocol-warning').style.display = 'block';
             }
 
+            renderTemplateChips();
             renderHostAll();
             initScanPanelDrag();
             safeRenderQrCode();
@@ -1863,7 +2203,7 @@
         }
 
         // ==========================================
-        // 立場計算、圓點配色與區間判讀
+        // 立場計算、圓點配色與區間判讀 (6 種模式)
         // ==========================================
         function getDotColor(topic, x, y) {
             if (topic.mode === 'quad_cards') {
@@ -1882,6 +2222,19 @@
                 if (x < 33.33) return '#ef4444';
                 if (x <= 66.66) return '#64748b';
                 return '#10b981';
+            }
+            if (topic.mode === 'five_scale') {
+                if (x < 20) return '#ef4444';
+                if (x < 40) return '#f97316';
+                if (x < 60) return '#64748b';
+                if (x < 80) return '#3b82f6';
+                return '#10b981';
+            }
+            if (topic.mode === 'bullseye') {
+                const r = Math.hypot(x - 50, y - 50);
+                if (r <= 16) return '#10b981';
+                if (r <= 32) return '#3b82f6';
+                return '#f59e0b';
             }
             // spectrum
             if (x < 40) return '#ef4444';
@@ -1902,6 +2255,13 @@
                 if (x <= 66.66) return L.mid || '中立';
                 return L.right;
             }
+            if (topic.mode === 'five_scale') {
+                if (x < 20) return L.f1;
+                if (x < 40) return L.f2;
+                if (x < 60) return L.f3;
+                if (x < 80) return L.f4;
+                return L.f5;
+            }
             if (topic.mode === 'quad_cards') {
                 if (x < 50 && y < 50) return L.tl;
                 if (x >= 50 && y < 50) return L.tr;
@@ -1913,7 +2273,17 @@
                 const v = y < 50 ? L.top : L.bottom;
                 return `${h}・${v}`;
             }
+            if (topic.mode === 'bullseye') {
+                const r = Math.hypot(x - 50, y - 50);
+                if (r <= 16) return L.inner;
+                if (r <= 32) return L.mid;
+                return L.outer;
+            }
             return '';
+        }
+
+        function isHorizontalBandMode(mode) {
+            return mode === 'spectrum' || mode === 'three_zone' || mode === 'five_scale';
         }
 
         function buildBoardSurfaceHtml(topic, isInteractive) {
@@ -1940,6 +2310,18 @@
                     </div>
                 `;
             }
+            if (topic.mode === 'five_scale') {
+                return `
+                    <div class="board-surface board-five ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
+                        <div class="zone-col z-f1">${escapeHtml(L.f1)}</div>
+                        <div class="zone-col z-f2">${escapeHtml(L.f2)}</div>
+                        <div class="zone-col z-f3">${escapeHtml(L.f3)}</div>
+                        <div class="zone-col z-f4">${escapeHtml(L.f4)}</div>
+                        <div class="zone-col z-f5">${escapeHtml(L.f5)}</div>
+                        <div class="dots-layer" id="board-dots-layer"></div>
+                    </div>
+                `;
+            }
             if (topic.mode === 'quad_cards') {
                 return `
                     <div class="board-surface board-quad-cards ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
@@ -1948,6 +2330,18 @@
                         <div class="quad-cell q-bl"><span class="quad-label-pill">${escapeHtml(L.bl)}</span></div>
                         <div class="quad-cell q-br"><span class="quad-label-pill">${escapeHtml(L.br)}</span></div>
                         <div class="dots-layer" id="board-dots-layer"></div>
+                    </div>
+                `;
+            }
+            if (topic.mode === 'bullseye') {
+                return `
+                    <div class="board-bullseye-outer">
+                        <div class="board-surface board-bullseye ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
+                            <div class="ring-circle ring-outer"><span class="ring-label">${escapeHtml(L.outer)}</span></div>
+                            <div class="ring-circle ring-mid"><span class="ring-label">${escapeHtml(L.mid)}</span></div>
+                            <div class="ring-circle ring-inner"><span class="ring-label">${escapeHtml(L.inner)}</span></div>
+                            <div class="dots-layer" id="board-dots-layer"></div>
+                        </div>
                     </div>
                 `;
             }
@@ -1966,7 +2360,7 @@
         }
 
         // ==========================================
-        // 主控端渲染與互動
+        // 主控端渲染與懸停看姓名／理由
         // ==========================================
         function selectHostTopic(tid) {
             boardState.activeTopicId = tid;
@@ -2009,6 +2403,44 @@
             broadcastState();
         }
 
+        function showHostDotHover(pid, dotEl) {
+            const tooltip = document.getElementById('host-dot-tooltip');
+            const wrapper = document.querySelector('.board-wrapper');
+            const topic = getActiveTopic();
+            if (!tooltip || !wrapper || !topic || !topic.positions[pid]) return;
+
+            const pos = topic.positions[pid];
+            const color = getDotColor(topic, pos.x, pos.y);
+            const zoneLabel = describePosition(topic, pos.x, pos.y);
+            const reasonText = pos.reason ? escapeHtml(pos.reason) : '（未填寫理由）';
+
+            // 計算相對於 board-wrapper 的座標百分比（同心圓為置中正方形，用實際像素位置最精確）
+            const wRect = wrapper.getBoundingClientRect();
+            const dRect = dotEl.getBoundingClientRect();
+            const relX = ((dRect.left + dRect.width / 2 - wRect.left) / wRect.width) * 100;
+            const relY = ((dRect.top + dRect.height / 2 - wRect.top) / wRect.height) * 100;
+
+            tooltip.className = 'dot-hover-tooltip show';
+            if (relY < 32) tooltip.classList.add('below');
+            if (relX < 20) tooltip.classList.add('align-left');
+            else if (relX > 80) tooltip.classList.add('align-right');
+
+            tooltip.style.left = `${relX.toFixed(1)}%`;
+            tooltip.style.top = `${relY.toFixed(1)}%`;
+            tooltip.innerHTML = `
+                <div class="tooltip-head">
+                    <span><i class="fa-solid fa-user" style="margin-right:5px;color:${color};"></i>${escapeHtml(pos.name)}</span>
+                    <span class="tooltip-zone" style="background:${color};">${escapeHtml(zoneLabel)}</span>
+                </div>
+                <div class="tooltip-reason"><i class="fa-solid fa-comment-dots" style="margin-right:5px;opacity:0.75;"></i>${reasonText}</div>
+            `;
+        }
+
+        function hideHostDotHover() {
+            const tooltip = document.getElementById('host-dot-tooltip');
+            if (tooltip) tooltip.classList.remove('show');
+        }
+
         function inspectHostDot(pid) {
             selectedDotPid = selectedDotPid === pid ? null : pid;
             renderHostDotDetail();
@@ -2023,7 +2455,6 @@
                 return;
             }
             const pos = topic.positions[selectedDotPid];
-            const displayAuthor = topic.showNames ? escapeHtml(pos.name) : '匿名參與者（點「顯示姓名」或名單可檢視）';
             const zoneLabel = describePosition(topic, pos.x, pos.y);
             const reasonHtml = pos.reason
                 ? `<span><i class="fa-solid fa-comment-dots" style="color:var(--brand-color);"></i> ${escapeHtml(pos.reason)}</span>`
@@ -2031,7 +2462,7 @@
 
             bar.innerHTML = `
                 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-                    <strong><i class="fa-solid fa-location-dot" style="color:${getDotColor(topic, pos.x, pos.y)};"></i> ${displayAuthor}</strong>
+                    <strong><i class="fa-solid fa-location-dot" style="color:${getDotColor(topic, pos.x, pos.y)};"></i> ${escapeHtml(pos.name)}</strong>
                     <span class="topic-meta-badge">${escapeHtml(zoneLabel)}</span>
                     ${reasonHtml}
                 </div>
@@ -2069,7 +2500,7 @@
                 stage.innerHTML = `
                     <div style="text-align:center;padding:42px 16px;color:var(--text-muted);">
                         <i class="fa-solid fa-compass" style="font-size:2.4rem;opacity:0.4;display:block;margin-bottom:8px;"></i>
-                        尚未建立立場議題，請點擊上方「新增立場議題」！
+                        尚未建立立場議題，請點擊上方「新增立場議題 / 模板」！
                     </div>
                 `;
                 return;
@@ -2091,8 +2522,8 @@
 
             namesBtn.classList.toggle('active', topic.showNames);
             namesBtn.innerHTML = topic.showNames
-                ? '<i class="fa-solid fa-id-badge"></i> 已顯示姓名'
-                : '<i class="fa-solid fa-user-secret"></i> 匿名圓點';
+                ? '<i class="fa-solid fa-id-badge"></i> 顯示姓名標籤'
+                : '<i class="fa-solid fa-user-secret"></i> 簡潔圓點';
 
             const positions = Object.values(topic.positions);
             const meta = modeMeta[topic.mode] || modeMeta.spectrum;
@@ -2105,11 +2536,14 @@
                             <i class="fa-solid ${meta.icon}"></i> ${meta.label}
                             &nbsp;|&nbsp;
                             <i class="fa-solid fa-users"></i> ${positions.length} 人已定位
+                            &nbsp;|&nbsp;
+                            <i class="fa-solid fa-arrow-pointer"></i> 懸停圓點可看姓名與理由
                         </span>
                     </div>
                 </div>
                 <div class="board-wrapper">
                     ${buildBoardSurfaceHtml(topic, false)}
+                    <div class="dot-hover-tooltip" id="host-dot-tooltip"></div>
                     ${!topic.showResults ? `
                         <div class="blind-placeholder">
                             <i class="fa-solid fa-eye-slash" style="font-size:2rem;"></i>
@@ -2134,17 +2568,20 @@
 
             let html = positions.map(p => {
                 const color = getDotColor(topic, p.x, p.y);
-                const yPos = (topic.mode === 'spectrum' || topic.mode === 'three_zone')
-                    ? Math.max(24, Math.min(82, p.y))
-                    : p.y;
+                const yPos = isHorizontalBandMode(topic.mode) ? Math.max(24, Math.min(82, p.y)) : p.y;
+                const safePid = escapeAttr(p.participantId);
                 return `
-                    <div class="stance-dot" style="left:${p.x}%;top:${yPos}%;background:${color};" onclick="inspectHostDot('${escapeAttr(p.participantId)}')" title="${showNames ? escapeHtml(p.name) : '點擊檢視'}">
+                    <div class="stance-dot"
+                         style="left:${p.x}%;top:${yPos}%;background:${color};"
+                         onmouseenter="showHostDotHover('${safePid}', this)"
+                         onmouseleave="hideHostDotHover()"
+                         onclick="inspectHostDot('${safePid}')">
                         ${showNames ? `<span class="dot-name-tag">${escapeHtml(p.name)}</span>` : ''}
                     </div>
                 `;
             }).join('');
 
-            if (includeAverage && positions.length > 0 && (topic.mode === 'spectrum' || topic.mode === 'xy_quadrant')) {
+            if (includeAverage && positions.length > 0 && (topic.mode === 'spectrum' || topic.mode === 'xy_quadrant' || topic.mode === 'bullseye')) {
                 const avgX = positions.reduce((acc, p) => acc + p.x, 0) / positions.length;
                 const avgY = topic.mode === 'spectrum'
                     ? 50
@@ -2163,24 +2600,26 @@
             let items = [];
 
             if (topic.mode === 'spectrum') {
-                const cLeft = positions.filter(p => p.x < 40).length;
-                const cMid = positions.filter(p => p.x >= 40 && p.x <= 60).length;
-                const cRight = positions.filter(p => p.x > 60).length;
                 const avgPct = total > 0 ? Math.round(positions.reduce((s, p) => s + p.x, 0) / total) : 50;
                 items = [
-                    { name: L.left, count: cLeft, color: '#ef4444' },
-                    { name: L.mid || '中立', count: cMid, color: '#64748b' },
-                    { name: L.right, count: cRight, color: '#10b981' },
-                    { name: '平均光譜位置', text: total > 0 ? `${avgPct}%` : '--', color: '#1e293b' }
+                    { name: L.left, count: positions.filter(p => p.x < 40).length, color: '#ef4444' },
+                    { name: L.mid || '中立', count: positions.filter(p => p.x >= 40 && p.x <= 60).length, color: '#64748b' },
+                    { name: L.right, count: positions.filter(p => p.x > 60).length, color: '#10b981' },
+                    { name: '平均位置', text: total > 0 ? `${avgPct}%` : '--', color: '#1e293b' }
                 ];
             } else if (topic.mode === 'three_zone') {
-                const cLeft = positions.filter(p => p.x < 33.33).length;
-                const cMid = positions.filter(p => p.x >= 33.33 && p.x <= 66.66).length;
-                const cRight = positions.filter(p => p.x > 66.66).length;
                 items = [
-                    { name: L.left, count: cLeft, color: '#ef4444' },
-                    { name: L.mid || '中立', count: cMid, color: '#64748b' },
-                    { name: L.right, count: cRight, color: '#10b981' }
+                    { name: L.left, count: positions.filter(p => p.x < 33.33).length, color: '#ef4444' },
+                    { name: L.mid || '中立', count: positions.filter(p => p.x >= 33.33 && p.x <= 66.66).length, color: '#64748b' },
+                    { name: L.right, count: positions.filter(p => p.x > 66.66).length, color: '#10b981' }
+                ];
+            } else if (topic.mode === 'five_scale') {
+                items = [
+                    { name: L.f1, count: positions.filter(p => p.x < 20).length, color: '#ef4444' },
+                    { name: L.f2, count: positions.filter(p => p.x >= 20 && p.x < 40).length, color: '#f97316' },
+                    { name: L.f3, count: positions.filter(p => p.x >= 40 && p.x < 60).length, color: '#64748b' },
+                    { name: L.f4, count: positions.filter(p => p.x >= 60 && p.x < 80).length, color: '#3b82f6' },
+                    { name: L.f5, count: positions.filter(p => p.x >= 80).length, color: '#10b981' }
                 ];
             } else if (topic.mode === 'quad_cards') {
                 items = [
@@ -2196,6 +2635,12 @@
                     { name: `${L.left}・${L.bottom}`, count: positions.filter(p => p.x < 50 && p.y >= 50).length, color: '#ef4444' },
                     { name: `${L.right}・${L.bottom}`, count: positions.filter(p => p.x >= 50 && p.y >= 50).length, color: '#f59e0b' }
                 ];
+            } else if (topic.mode === 'bullseye') {
+                items = [
+                    { name: L.inner, count: positions.filter(p => Math.hypot(p.x - 50, p.y - 50) <= 16).length, color: '#10b981' },
+                    { name: L.mid, count: positions.filter(p => { const r = Math.hypot(p.x - 50, p.y - 50); return r > 16 && r <= 32; }).length, color: '#3b82f6' },
+                    { name: L.outer, count: positions.filter(p => Math.hypot(p.x - 50, p.y - 50) > 32).length, color: '#f59e0b' }
+                ];
             }
 
             grid.innerHTML = items.map(it => {
@@ -2205,7 +2650,7 @@
                 return `
                     <div class="zone-stat-card">
                         <span class="zone-stat-name">
-                            <span style="width:10px;height:10px;border-radius:50%;background:${it.color};display:inline-block;"></span>
+                            <span style="width:10px;height:10px;border-radius:50%;background:${it.color};display:inline-block;flex-shrink:0;"></span>
                             ${escapeHtml(it.name)}
                         </span>
                         <span class="zone-stat-val">${valStr}</span>
@@ -2215,8 +2660,55 @@
         }
 
         // ==========================================
-        // 新增立場議題彈窗
+        // 新增立場議題與模板庫彈窗
         // ==========================================
+        function renderTemplateChips() {
+            const container = document.getElementById('template-chips');
+            if (!container) return;
+            container.innerHTML = templatePresets.map(tpl => `
+                <button type="button" class="template-chip" onclick="applyTemplatePreset('${tpl.key}')">
+                    <i class="fa-solid ${tpl.icon}" style="color:var(--brand-color);"></i>
+                    ${escapeHtml(tpl.name)}
+                </button>
+            `).join('');
+        }
+
+        function applyTemplatePreset(key) {
+            const tpl = templatePresets.find(t => t.key === key);
+            if (!tpl) return;
+            showTopicFormError('');
+            document.getElementById('new-topic-mode').value = tpl.mode;
+            document.getElementById('new-topic-title').value = tpl.title;
+            handleTopicModeChange();
+
+            const L = tpl.labels;
+            if (tpl.mode === 'spectrum' || tpl.mode === 'three_zone') {
+                document.getElementById('cfg-left-label').value = L.left || '';
+                document.getElementById('cfg-mid-label').value = L.mid || '';
+                document.getElementById('cfg-right-label').value = L.right || '';
+            } else if (tpl.mode === 'five_scale') {
+                document.getElementById('cfg-f1').value = L.f1 || '';
+                document.getElementById('cfg-f2').value = L.f2 || '';
+                document.getElementById('cfg-f3').value = L.f3 || '';
+                document.getElementById('cfg-f4').value = L.f4 || '';
+                document.getElementById('cfg-f5').value = L.f5 || '';
+            } else if (tpl.mode === 'quad_cards') {
+                document.getElementById('cfg-q-tl').value = L.tl || '';
+                document.getElementById('cfg-q-tr').value = L.tr || '';
+                document.getElementById('cfg-q-bl').value = L.bl || '';
+                document.getElementById('cfg-q-br').value = L.br || '';
+            } else if (tpl.mode === 'xy_quadrant') {
+                document.getElementById('cfg-xy-left').value = L.left || '';
+                document.getElementById('cfg-xy-right').value = L.right || '';
+                document.getElementById('cfg-xy-top').value = L.top || '';
+                document.getElementById('cfg-xy-bottom').value = L.bottom || '';
+            } else if (tpl.mode === 'bullseye') {
+                document.getElementById('cfg-b-inner').value = L.inner || '';
+                document.getElementById('cfg-b-mid').value = L.mid || '';
+                document.getElementById('cfg-b-outer').value = L.outer || '';
+            }
+        }
+
         function showTopicFormError(msg) {
             const box = document.getElementById('create-topic-error');
             const text = document.getElementById('create-topic-error-text');
@@ -2247,10 +2739,14 @@
             const mode = document.getElementById('new-topic-mode').value;
             document.getElementById('cfg-spectrum-fields').style.display =
                 (mode === 'spectrum' || mode === 'three_zone') ? 'block' : 'none';
+            document.getElementById('cfg-five-fields').style.display =
+                mode === 'five_scale' ? 'block' : 'none';
             document.getElementById('cfg-quad-fields').style.display =
                 mode === 'quad_cards' ? 'block' : 'none';
             document.getElementById('cfg-xy-fields').style.display =
                 mode === 'xy_quadrant' ? 'block' : 'none';
+            document.getElementById('cfg-bullseye-fields').style.display =
+                mode === 'bullseye' ? 'block' : 'none';
 
             if (mode === 'three_zone') {
                 document.getElementById('cfg-left-label').value = '反對';
@@ -2279,6 +2775,14 @@
                     mid: document.getElementById('cfg-mid-label').value.trim(),
                     right: document.getElementById('cfg-right-label').value.trim() || '同意'
                 };
+            } else if (mode === 'five_scale') {
+                labels = {
+                    f1: document.getElementById('cfg-f1').value.trim() || '非常不同意',
+                    f2: document.getElementById('cfg-f2').value.trim() || '不同意',
+                    f3: document.getElementById('cfg-f3').value.trim() || '普通中立',
+                    f4: document.getElementById('cfg-f4').value.trim() || '同意',
+                    f5: document.getElementById('cfg-f5').value.trim() || '非常同意'
+                };
             } else if (mode === 'quad_cards') {
                 labels = {
                     tl: document.getElementById('cfg-q-tl').value.trim() || '非常同意',
@@ -2292,6 +2796,12 @@
                     right: document.getElementById('cfg-xy-right').value.trim() || '同意',
                     top: document.getElementById('cfg-xy-top').value.trim() || '非常重要',
                     bottom: document.getElementById('cfg-xy-bottom').value.trim() || '較不在意'
+                };
+            } else if (mode === 'bullseye') {
+                labels = {
+                    inner: document.getElementById('cfg-b-inner').value.trim() || '高度認同',
+                    mid: document.getElementById('cfg-b-mid').value.trim() || '部分認同',
+                    outer: document.getElementById('cfg-b-outer').value.trim() || '保留觀望'
                 };
             }
 
@@ -2373,7 +2883,7 @@
         // ==========================================
         function exportJson() {
             const payload = {
-                app: 'PosiShen立場表態板',
+                app: 'PosiShen',
                 version: 1,
                 exportedAt: new Date().toISOString(),
                 boardState
@@ -2382,7 +2892,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `PosiShen立場紀錄_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = `PosiShen_立場紀錄_${new Date().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -2743,7 +3253,6 @@
                 }
             }
 
-            // 更新圖板上的其他同學落點 + 自己的落點（不影響輸入框）
             updateStudentBoardDots();
         }
 
@@ -2757,18 +3266,14 @@
                     .filter(p => p.participantId !== participantId)
                     .map(p => {
                         const color = getDotColor(syncedTopic, p.x, p.y);
-                        const yPos = (syncedTopic.mode === 'spectrum' || syncedTopic.mode === 'three_zone')
-                            ? Math.max(24, Math.min(82, p.y))
-                            : p.y;
+                        const yPos = isHorizontalBandMode(syncedTopic.mode) ? Math.max(24, Math.min(82, p.y)) : p.y;
                         return `<div class="stance-dot" style="left:${p.x}%;top:${yPos}%;background:${color};opacity:0.62;pointer-events:none;"></div>`;
                     }).join('');
             }
 
             if (studentDraftPos) {
                 const myColor = getDotColor(syncedTopic, studentDraftPos.x, studentDraftPos.y);
-                const yPos = (syncedTopic.mode === 'spectrum' || syncedTopic.mode === 'three_zone')
-                    ? Math.max(24, Math.min(82, studentDraftPos.y))
-                    : studentDraftPos.y;
+                const yPos = isHorizontalBandMode(syncedTopic.mode) ? Math.max(24, Math.min(82, studentDraftPos.y)) : studentDraftPos.y;
                 html += `
                     <div class="stance-dot my-dot" id="student-my-dot" style="left:${studentDraftPos.x}%;top:${yPos}%;background:${myColor};pointer-events:none;">
                         <span class="dot-name-tag" style="background:var(--brand-dark);">你的位置</span>
@@ -2788,7 +3293,7 @@
                 let x = ((clientX - rect.left) / rect.width) * 100;
                 let y = ((clientY - rect.top) / rect.height) * 100;
                 x = Math.max(3, Math.min(97, Number(x.toFixed(1))));
-                y = (syncedTopic.mode === 'spectrum' || syncedTopic.mode === 'three_zone')
+                y = isHorizontalBandMode(syncedTopic.mode)
                     ? Math.max(24, Math.min(82, Number(y.toFixed(1))))
                     : Math.max(6, Math.min(94, Number(y.toFixed(1))));
                 return { x, y };
@@ -2808,19 +3313,16 @@
                 previewAt(e.clientX, e.clientY);
             });
 
-            document.addEventListener('mousemove', onMouseMove);
-            document.addEventListener('mouseup', onMouseUp);
-
-            function onMouseMove(e) {
+            document.addEventListener('mousemove', (e) => {
                 if (!isDraggingPin) return;
                 previewAt(e.clientX, e.clientY);
-            }
+            });
 
-            function onMouseUp() {
+            document.addEventListener('mouseup', () => {
                 if (!isDraggingPin) return;
                 isDraggingPin = false;
                 sendStudentPosition();
-            }
+            });
 
             surface.addEventListener('touchstart', (e) => {
                 isDraggingPin = true;
