@@ -1,0 +1,2957 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PosiShen立場表態板</title>
+
+    <!-- Font Awesome 6.5.1 (全面使用) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- 引入圓體與中文黑體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- 即時直連傳輸與 QR Code 產生套件 -->
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --brand-color: #6366f1;
+            --brand-dark: #4f46e5;
+            --brand-soft: #eef2ff;
+            --emerald: #10b981;
+            --blue: #3b82f6;
+            --amber: #f59e0b;
+            --rose: #ef4444;
+            --bg-color: #f4f6fb;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================
+           頁首與操作區
+           ========================================== */
+        header {
+            text-align: center;
+            width: 100%;
+            max-width: 1060px;
+            margin-bottom: 16px;
+        }
+
+        header h1 {
+            font-size: 2.1rem;
+            color: var(--brand-dark);
+            margin: 0 0 6px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-sub {
+            font-size: 0.96rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .workspace {
+            width: 100%;
+            max-width: 1060px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .card-panel {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+        }
+
+        .panel-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-ui {
+            border: 1px solid var(--border-light);
+            background: #f8fafc;
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 50px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.16s;
+        }
+
+        .btn-ui:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-ui.active {
+            background: var(--brand-soft);
+            border-color: var(--brand-color);
+            color: var(--brand-dark);
+        }
+
+        .btn-ui.primary {
+            background: var(--brand-color);
+            border-color: var(--brand-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-ui.primary:hover {
+            background: var(--brand-dark);
+        }
+
+        .btn-ui.danger {
+            color: var(--rose);
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+
+        .btn-ui.danger:hover {
+            background: #fee2e2;
+        }
+
+        /* 議題切換條 */
+        .topic-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .topic-pill {
+            border: 1px solid var(--border-light);
+            background: #f8fafc;
+            color: var(--text-main);
+            padding: 7px 14px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            max-width: 260px;
+        }
+
+        .topic-pill-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .topic-pill.active {
+            background: var(--brand-soft);
+            border-color: var(--brand-color);
+            color: var(--brand-dark);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* 當前議題標題 */
+        .stage-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .topic-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            line-height: 1.35;
+        }
+
+        .topic-meta-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 4px 11px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        /* ==========================================
+           立場定位畫布 (1D 光譜 / 四象限 / XY雙軸 / 三向)
+           ========================================== */
+        .board-wrapper {
+            position: relative;
+            width: 100%;
+            user-select: none;
+        }
+
+        .board-surface {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            border: 2px solid var(--border-light);
+            background: #f8fafc;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .board-surface.interactive {
+            cursor: crosshair;
+        }
+
+        /* 1. 雙端光譜 (1D Spectrum) */
+        .board-spectrum {
+            height: 180px;
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.14) 0%, rgba(241, 245, 249, 0.7) 50%, rgba(16, 185, 129, 0.16) 100%);
+        }
+
+        .spectrum-line {
+            position: absolute;
+            top: 50%;
+            left: 4%;
+            right: 4%;
+            height: 6px;
+            transform: translateY(-50%);
+            border-radius: 50px;
+            background: linear-gradient(90deg, #ef4444 0%, #94a3b8 50%, #10b981 100%);
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        .spectrum-center-tick {
+            position: absolute;
+            top: 22%;
+            bottom: 22%;
+            left: 50%;
+            width: 2px;
+            background: #cbd5e1;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .spectrum-end-label {
+            position: absolute;
+            top: 14px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .spectrum-end-label.left { left: 14px; color: #dc2626; }
+        .spectrum-end-label.center { left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.8rem; }
+        .spectrum-end-label.right { right: 14px; color: #059669; }
+
+        /* 2. 三區立場光譜 (3 Zones) */
+        .board-three {
+            height: 200px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .zone-col {
+            position: relative;
+            height: 100%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border-right: 1px dashed #cbd5e1;
+            pointer-events: none;
+        }
+
+        .zone-col:last-child { border-right: none; }
+        .zone-col.z-left { background: rgba(239, 68, 68, 0.08); color: #dc2626; }
+        .zone-col.z-mid { background: rgba(148, 163, 184, 0.08); color: #475569; }
+        .zone-col.z-right { background: rgba(16, 185, 129, 0.09); color: #059669; }
+
+        /* 3. 四象限立場板 (2x2 Four Quadrants) */
+        .board-quad-cards {
+            height: 360px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+        }
+
+        .quad-cell {
+            position: relative;
+            padding: 14px 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            font-weight: 700;
+            font-size: 1rem;
+            pointer-events: none;
+            border-right: 1px dashed #cbd5e1;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .quad-cell:nth-child(2n) { border-right: none; }
+        .quad-cell:nth-child(n+3) { border-bottom: none; }
+
+        .quad-cell.q-tl { background: rgba(16, 185, 129, 0.11); color: #047857; }
+        .quad-cell.q-tr { background: rgba(59, 130, 246, 0.1); color: #1d4ed8; }
+        .quad-cell.q-bl { background: rgba(245, 158, 11, 0.11); color: #b45309; }
+        .quad-cell.q-br { background: rgba(239, 68, 68, 0.1); color: #b91c1c; }
+
+        .quad-label-pill {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 4px 12px;
+            border-radius: 50px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            font-size: 0.9rem;
+        }
+
+        /* 4. 雙軸 XY 座標象限 */
+        .board-xy {
+            height: 380px;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.06) 0%, rgba(248, 250, 252, 0.9) 75%);
+        }
+
+        .xy-axis-h {
+            position: absolute;
+            top: 50%;
+            left: 24px;
+            right: 24px;
+            height: 2px;
+            background: #94a3b8;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .xy-axis-v {
+            position: absolute;
+            left: 50%;
+            top: 24px;
+            bottom: 24px;
+            width: 2px;
+            background: #94a3b8;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .xy-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 4px 11px;
+            border-radius: 50px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .xy-label.top { top: 10px; left: 50%; transform: translateX(-50%); color: var(--brand-dark); }
+        .xy-label.bottom { bottom: 10px; left: 50%; transform: translateX(-50%); color: #64748b; }
+        .xy-label.left { left: 12px; top: 50%; transform: translateY(-50%); color: #dc2626; }
+        .xy-label.right { right: 12px; top: 50%; transform: translateY(-50%); color: #059669; }
+
+        /* 圓點圖層與定位圓點 */
+        .dots-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .stance-dot {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+            transition: left 0.35s ease, top 0.35s ease, transform 0.2s;
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stance-dot:hover {
+            transform: translate(-50%, -50%) scale(1.25);
+            z-index: 20;
+        }
+
+        .stance-dot.my-dot {
+            width: 26px;
+            height: 26px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35), 0 6px 14px rgba(15, 23, 42, 0.28);
+            z-index: 25;
+            transition: none;
+        }
+
+        .dot-name-tag {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.88);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .avg-marker {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            transform: translate(-50%, -50%) rotate(45deg);
+            background: #1e293b;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 15;
+            pointer-events: auto;
+            transition: left 0.4s ease, top 0.4s ease;
+        }
+
+        /* 選點詳情氣泡 */
+        .dot-detail-bar {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 10px 14px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .dot-detail-bar.show {
+            display: flex;
+        }
+
+        /* 區間人數統計條 */
+        .zone-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .zone-stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .zone-stat-name {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .zone-stat-val {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        .blind-placeholder {
+            position: absolute;
+            inset: 0;
+            background: rgba(248, 250, 252, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-weight: 700;
+            z-index: 18;
+        }
+
+        /* ==========================================
+           參與者手機端控制列與理由輸入
+           ========================================== */
+        .student-bar {
+            width: 100%;
+            max-width: 640px;
+            background: white;
+            border-radius: 20px;
+            padding: 14px 16px;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid #e0e7ff;
+            margin-bottom: 14px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .student-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .student-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .student-name-row input, .reason-input-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .student-name-row input:focus, .reason-input-row input:focus {
+            border-color: var(--brand-color);
+        }
+
+        .student-position-readout {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+            background: var(--brand-soft);
+            padding: 8px 14px;
+            border-radius: 12px;
+        }
+
+        .reason-input-row {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* ==========================================
+           右下角懸浮球 & 不遮擋可拖曳掃碼小卡
+           ========================================== */
+        .fab-container {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .fab-toast {
+            background: #ffffff;
+            color: var(--brand-dark);
+            padding: 6px 12px;
+            border-radius: 50px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #c7d2fe;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .fab-toast.show { display: inline-flex; }
+
+        #scan-fab {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: 3px solid #ffffff;
+            box-shadow: 0 8px 24px rgba(99, 102, 241, 0.42);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s;
+            font-family: inherit;
+        }
+
+        #scan-fab:hover { transform: scale(1.08); }
+        #scan-fab i { font-size: 1.4rem; }
+        #scan-fab .fab-label { font-size: 0.65rem; font-weight: 700; margin-top: 2px; }
+
+        .fab-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            border-radius: 50px;
+            background: var(--emerald);
+            color: white;
+            font-size: 0.74rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+        }
+
+        .scan-floating-panel {
+            position: fixed;
+            bottom: 94px;
+            right: 22px;
+            z-index: 1045;
+            width: 274px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 22px;
+            padding: 14px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid #e0e7ff;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scan-floating-panel.show { display: flex; }
+        .scan-floating-panel.large-qr { width: 320px; }
+
+        .scan-panel-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: grab;
+            user-select: none;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .scan-panel-header:active { cursor: grabbing; }
+
+        .scan-panel-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #qrcode-box {
+            background: white;
+            padding: 10px;
+            border-radius: 16px;
+            border: 2px dashed #a5b4fc;
+            display: inline-flex;
+            cursor: pointer;
+        }
+
+        .compact-metrics {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .metric-chip {
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            padding: 4px 8px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .compact-privacy {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-align: center;
+        }
+
+        .compact-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .btn-mini {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: none;
+            padding: 7px 8px;
+            border-radius: 11px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-mini:hover { background: #e2e8f0; }
+        .btn-mini.primary { background: var(--brand-color); color: white; }
+        .btn-mini.primary:hover { background: var(--brand-dark); }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .status-connecting { background: #fffbeb; color: #b45309; }
+        .status-ready { background: #ecfdf5; color: #059669; }
+        .status-error { background: #fef2f2; color: #dc2626; }
+
+        .file-warning {
+            width: 100%;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 0.76rem;
+        }
+
+        .file-warning-input-row {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .file-warning input {
+            flex: 1;
+            min-width: 0;
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1px solid #fcd34d;
+            font-family: inherit;
+            font-size: 0.76rem;
+        }
+
+        /* ==========================================
+           通用彈窗 (新增議題 & 立場名單)
+           ========================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.show { display: flex; }
+
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            padding: 22px;
+            width: 100%;
+            max-width: 540px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--brand-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+            background: #ffffff;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover { background: #f1f5f9; }
+
+        .form-field { margin-bottom: 12px; }
+        .form-field label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.86rem;
+            margin-bottom: 5px;
+        }
+
+        .form-field input[type="text"], .form-field select {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+            font-size: 0.94rem;
+            outline: none;
+        }
+
+        .form-field input[type="text"]:focus, .form-field select:focus {
+            border-color: var(--brand-color);
+        }
+
+        .two-col-inputs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .form-error-msg {
+            display: none;
+            background: #fef2f2;
+            color: var(--rose);
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .form-error-msg.show { display: flex; }
+
+        .roster-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 14px;
+            padding: 10px 14px;
+        }
+
+        .roster-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .roster-zone-tag {
+            padding: 2px 9px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* ==========================================
+           系統底部資料操作列 & 頁尾
+           ========================================== */
+        .session-footer-bar {
+            width: 100%;
+            max-width: 1060px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: 18px 0;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+            margin-top: auto;
+        }
+
+        .fb-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #1877f2;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            margin-bottom: 8px;
+            transition: transform 0.2s;
+        }
+
+        .fb-link:hover { transform: scale(1.06); }
+
+        .copyright {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 4px 0 0 0;
+        }
+
+        /* ==========================================
+           左下角吉祥物 (懸停霓虹發光抖動 + 可拖曳)
+           ========================================== */
+        #mascot-container {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 1000;
+            width: 105px;
+            height: 105px;
+            cursor: grab;
+            user-select: none;
+            -webkit-user-drag: none;
+            transition: filter 0.2s, transform 0.2s;
+        }
+
+        #mascot-container img {
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #mascot-container:hover {
+            animation: shake 0.3s infinite, neonGlow 2.5s linear infinite;
+        }
+
+        .mascot-fallback {
+            width: 84px;
+            height: 84px;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #fff;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+        }
+
+        @keyframes shake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-3px, -2px) rotate(-1.5deg); }
+            20% { transform: translate(-2px, 2px) rotate(1.5deg); }
+            30% { transform: translate(2px, -2px) rotate(0deg); }
+            40% { transform: translate(-2px, -2px) rotate(1.5deg); }
+            50% { transform: translate(2px, 2px) rotate(-1.5deg); }
+            60% { transform: translate(-2px, 2px) rotate(0deg); }
+            70% { transform: translate(2px, -2px) rotate(1.5deg); }
+            80% { transform: translate(-2px, -2px) rotate(-1.5deg); }
+            90% { transform: translate(2px, 2px) rotate(0deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+
+        @keyframes neonGlow {
+            0% { filter: drop-shadow(0 0 8px #ff007f) drop-shadow(0 0 20px #ff007f); }
+            20% { filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 20px #00f0ff); }
+            40% { filter: drop-shadow(0 0 8px #7000ff) drop-shadow(0 0 20px #7000ff); }
+            60% { filter: drop-shadow(0 0 8px #00ff66) drop-shadow(0 0 20px #00ff66); }
+            80% { filter: drop-shadow(0 0 8px #ffeb3b) drop-shadow(0 0 20px #ffeb3b); }
+            100% { filter: drop-shadow(0 0 8px #ff007f) drop-shadow(0 0 20px #ff007f); }
+        }
+
+        /* ==========================================
+           響應式設計 (手機 / 平板)
+           ========================================== */
+        @media (max-width: 640px) {
+            body { padding: 12px 12px 84px 12px; }
+            header h1 { font-size: 1.55rem; }
+            .card-panel { padding: 15px 14px; border-radius: 18px; }
+            .topic-title { font-size: 1.2rem; }
+            .board-quad-cards, .board-xy { height: 290px; }
+            .quad-label-pill { font-size: 0.78rem; padding: 3px 8px; }
+            .xy-label { font-size: 0.74rem; padding: 3px 8px; }
+            .spectrum-end-label { font-size: 0.8rem; padding: 3px 9px; }
+            .two-col-inputs { grid-template-columns: 1fr; }
+            .scan-floating-panel {
+                right: 12px;
+                bottom: 80px;
+                width: calc(100vw - 24px);
+                max-width: 280px;
+            }
+            .fab-container { bottom: 14px; right: 14px; }
+            #scan-fab { width: 56px; height: 56px; }
+            #scan-fab i { font-size: 1.25rem; }
+            #mascot-container { width: 68px; height: 68px; bottom: 12px; left: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 左下角吉祥物 -->
+    <div id="mascot-container">
+        <img src="image/LiyuChillGuy.svg" alt="LiyuChillGuy" onerror="handleMascotError(this)">
+    </div>
+
+    <!-- 主控端：右下角懸浮球 -->
+    <div class="fab-container" id="host-fab-container">
+        <div class="fab-toast" id="fab-toast">
+            <i class="fa-solid fa-bell"></i>
+            <span id="fab-toast-text">收到立場定位</span>
+        </div>
+        <button type="button" id="scan-fab" onclick="toggleScanPanel()" title="開啟 / 收起掃碼小卡">
+            <i class="fa-solid fa-qrcode"></i>
+            <span class="fab-label">掃碼</span>
+            <span class="fab-badge" id="fab-badge-count">0</span>
+        </button>
+    </div>
+
+    <!-- 主控端：不遮擋主畫面的可拖曳浮動掃碼小卡 -->
+    <aside class="scan-floating-panel" id="scan-floating-panel">
+        <div class="scan-panel-header" id="scan-panel-drag-handle" title="按住拖曳移動位置">
+            <span class="scan-panel-title"><i class="fa-solid fa-qrcode"></i> 掃碼表態</span>
+            <span class="status-badge status-connecting" id="host-status-badge">
+                <i class="fa-solid fa-spinner fa-spin"></i> 準備中
+            </span>
+            <button type="button" class="icon-btn" onclick="closeScanPanel()" title="收起" style="width:28px;height:28px;border-radius:50%;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="qrcode-box" onclick="toggleQrSize()" title="點擊放大 / 縮小"></div>
+
+        <div class="compact-metrics">
+            <span class="metric-chip" title="代碼"><i class="fa-solid fa-key"></i> <span id="host-room-id">--</span></span>
+            <span class="metric-chip" title="連線裝置"><i class="fa-solid fa-mobile-screen-button"></i> <span id="connected-count">0</span> 臺</span>
+            <span class="metric-chip" title="本題已定位"><i class="fa-solid fa-location-dot"></i> <span id="topic-pos-count">0</span> 人</span>
+        </div>
+
+        <div class="compact-privacy">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>資料僅留存本臺大屏，不傳至他處</span>
+        </div>
+
+        <div id="modal-toast" style="font-size:0.78rem;font-weight:700;color:var(--brand-dark);min-height:16px;"></div>
+
+        <div class="compact-actions">
+            <button type="button" class="btn-mini primary" id="btn-toggle-qr-size" onclick="toggleQrSize()">
+                <i class="fa-solid fa-expand"></i> 放大
+            </button>
+            <button type="button" class="btn-mini" onclick="openRosterModal()">
+                <i class="fa-solid fa-users"></i> 立場名單
+            </button>
+            <button type="button" class="btn-mini" onclick="copyShareUrl()">
+                <i class="fa-regular fa-copy"></i> 複製連結
+            </button>
+            <button type="button" class="btn-mini" onclick="recreateHostRoom()">
+                <i class="fa-solid fa-arrows-rotate"></i> 換代碼
+            </button>
+        </div>
+
+        <div class="file-warning" id="file-protocol-warning" style="display:none;">
+            <i class="fa-solid fa-triangle-exclamation"></i> 本機檔案無法直接掃碼，請貼上部署網址：
+            <div class="file-warning-input-row">
+                <input type="url" id="custom-base-url" placeholder="https://...">
+                <button type="button" class="btn-mini primary" onclick="applyCustomBaseUrl()">套用</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 網頁標題 -->
+    <header>
+        <h1><i class="fa-solid fa-compass"></i> PosiShen立場表態板</h1>
+        <p class="header-sub" id="header-sub">光譜與象限即時立場定位系統</p>
+    </header>
+
+    <!-- 參與者手機端：連線狀態與暱稱欄 -->
+    <section class="student-bar" id="student-bar">
+        <div class="student-top-row">
+            <span class="status-badge status-connecting" id="student-status-badge">
+                <i class="fa-solid fa-spinner fa-spin"></i> 連線中
+            </span>
+            <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-mini" id="btn-student-reconnect" onclick="reconnectToHost(true)" style="display:none;">
+                    <i class="fa-solid fa-rotate-right"></i> 重連
+                </button>
+                <button type="button" class="btn-mini" onclick="switchParticipantIdentity()" title="多人共用同一臺裝置時可切換">
+                    <i class="fa-solid fa-user-plus"></i> 換下一位
+                </button>
+            </div>
+        </div>
+        <div class="student-name-row">
+            <i class="fa-solid fa-id-card" style="color:var(--brand-color);"></i>
+            <input type="text" id="student-name-input" maxlength="20" placeholder="輸入名字或座號（選填，預設匿名）">
+        </div>
+        <div id="student-hint-msg" style="font-size:0.84rem;color:var(--text-muted);font-weight:600;">
+            <i class="fa-solid fa-hand-pointer"></i> 在下方圖板上點擊或拖曳定位你的立場
+        </div>
+    </section>
+
+    <!-- 主工作區 -->
+    <main class="workspace">
+        <section class="card-panel">
+            <!-- 主控端工具列 -->
+            <div id="host-controls">
+                <div class="panel-toolbar">
+                    <div class="toolbar-group">
+                        <button type="button" class="btn-ui primary" onclick="openCreateTopicModal()">
+                            <i class="fa-solid fa-plus"></i> 新增立場議題
+                        </button>
+                        <button type="button" class="btn-ui" id="btn-lock-topic" onclick="toggleTopicLock()">
+                            <i class="fa-solid fa-lock-open"></i> 開放定位中
+                        </button>
+                        <button type="button" class="btn-ui" id="btn-toggle-blind" onclick="toggleShowResults()">
+                            <i class="fa-solid fa-eye"></i> 顯示落點
+                        </button>
+                        <button type="button" class="btn-ui" id="btn-toggle-names" onclick="toggleShowNames()">
+                            <i class="fa-solid fa-user-secret"></i> 匿名圓點
+                        </button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button type="button" class="btn-ui danger" onclick="deleteCurrentTopic()" title="刪除此議題">
+                            <i class="fa-solid fa-trash-can"></i> 刪除議題
+                        </button>
+                    </div>
+                </div>
+
+                <div class="topic-strip" id="topic-strip"></div>
+            </div>
+
+            <!-- 立場畫布主舞臺 -->
+            <div id="board-stage"></div>
+        </section>
+    </main>
+
+    <!-- 主控端底部資料操作列 -->
+    <div class="session-footer-bar" id="host-session-bar">
+        <button type="button" class="btn-ui" onclick="openRosterModal()">
+            <i class="fa-solid fa-users"></i> 立場名單
+        </button>
+        <button type="button" class="btn-ui" onclick="exportJson()">
+            <i class="fa-solid fa-file-export"></i> 匯出 JSON
+        </button>
+        <button type="button" class="btn-ui" onclick="triggerImportJson()">
+            <i class="fa-solid fa-file-import"></i> 匯入 JSON
+        </button>
+        <button type="button" class="btn-ui danger" id="btn-reset-all" onclick="resetAllPositions()">
+            <i class="fa-solid fa-rotate-right"></i> 清空落點
+        </button>
+        <input type="file" id="json-import-input" accept=".json,application/json" style="display:none;" onchange="handleImportJson(event)">
+    </div>
+
+    <!-- 頁尾設計 -->
+    <footer>
+        <div>
+            <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="fb-link" title="前往粉絲專頁">
+                <i class="fa-brands fa-facebook"></i> 快樂鯉魚秋老虎
+            </a>
+        </div>
+        <p class="copyright">Copyright &copy; Liyuchiutiger Gongminshen</p>
+    </footer>
+
+    <!-- 新增立場議題彈窗 -->
+    <div class="modal-overlay" id="create-topic-modal" onmousedown="if(event.target===this) closeCreateTopicModal()">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-compass"></i> 新增立場議題</h3>
+                <button type="button" class="icon-btn" onclick="closeCreateTopicModal()" style="border-radius:50%;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="form-error-msg" id="create-topic-error">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span id="create-topic-error-text"></span>
+            </div>
+
+            <div class="form-field">
+                <label for="new-topic-mode">表態板型態</label>
+                <select id="new-topic-mode" onchange="handleTopicModeChange()">
+                    <option value="spectrum">雙端光譜（例如：不同意 ↔ 同意）</option>
+                    <option value="quad_cards">四象限立場（非常同意 / 同意 / 不同意 / 非常不同意）</option>
+                    <option value="xy_quadrant">雙軸 XY 座標象限（雙向維度定位）</option>
+                    <option value="three_zone">三區立場光譜（反對 / 中立 / 支持）</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="new-topic-title">議題名稱</label>
+                <input type="text" id="new-topic-title" maxlength="120" placeholder="例如：學校應該全面開放AI輔助做作業嗎？" onkeydown="if(event.key==='Enter') confirmCreateTopic()">
+            </div>
+
+            <!-- 雙端光譜 / 三區標籤設定 -->
+            <div id="cfg-spectrum-fields">
+                <div class="two-col-inputs">
+                    <div class="form-field">
+                        <label for="cfg-left-label">左端標籤</label>
+                        <input type="text" id="cfg-left-label" maxlength="16" value="不同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-right-label">右端標籤</label>
+                        <input type="text" id="cfg-right-label" maxlength="16" value="同意">
+                    </div>
+                </div>
+                <div class="form-field" id="cfg-mid-field">
+                    <label for="cfg-mid-label">中間標籤（選填）</label>
+                    <input type="text" id="cfg-mid-label" maxlength="16" value="中立">
+                </div>
+            </div>
+
+            <!-- 四象限 (2x2 四格) 設定 -->
+            <div id="cfg-quad-fields" style="display:none;">
+                <div class="two-col-inputs">
+                    <div class="form-field">
+                        <label for="cfg-q-tl">左上象限</label>
+                        <input type="text" id="cfg-q-tl" maxlength="16" value="非常同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-q-tr">右上象限</label>
+                        <input type="text" id="cfg-q-tr" maxlength="16" value="同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-q-bl">左下象限</label>
+                        <input type="text" id="cfg-q-bl" maxlength="16" value="不同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-q-br">右下象限</label>
+                        <input type="text" id="cfg-q-br" maxlength="16" value="非常不同意">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙軸 XY 座標設定 -->
+            <div id="cfg-xy-fields" style="display:none;">
+                <div class="two-col-inputs">
+                    <div class="form-field">
+                        <label for="cfg-xy-left">X 軸左端</label>
+                        <input type="text" id="cfg-xy-left" maxlength="16" value="不同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-xy-right">X 軸右端</label>
+                        <input type="text" id="cfg-xy-right" maxlength="16" value="同意">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-xy-top">Y 軸上端</label>
+                        <input type="text" id="cfg-xy-top" maxlength="16" value="非常重要">
+                    </div>
+                    <div class="form-field">
+                        <label for="cfg-xy-bottom">Y 軸下端</label>
+                        <input type="text" id="cfg-xy-bottom" maxlength="16" value="較不在意">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-ui" onclick="closeCreateTopicModal()">取消</button>
+                <button type="button" class="btn-ui primary" onclick="confirmCreateTopic()">
+                    <i class="fa-solid fa-check"></i> 建立並啟動
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 立場名單檢視彈窗 -->
+    <div class="modal-overlay" id="roster-modal" onmousedown="if(event.target===this) closeRosterModal()">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-users"></i> 本題立場名單</h3>
+                <button type="button" class="icon-btn" onclick="closeRosterModal()" style="border-radius:50%;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="roster-list-body" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 全域狀態與模式判斷
+        // ==========================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetHostId = urlParams.get('host');
+        const isStudentMode = Boolean(targetHostId);
+
+        const peerConfig = {
+            config: {
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' },
+                    { urls: 'stun:stun1.l.google.com:19302' },
+                    { urls: 'stun:stun2.l.google.com:19302' }
+                ]
+            }
+        };
+
+        const modeMeta = {
+            spectrum: { label: '雙端光譜', icon: 'fa-sliders' },
+            quad_cards: { label: '四象限立場', icon: 'fa-table-cells-large' },
+            xy_quadrant: { label: '雙軸座標', icon: 'fa-crosshairs' },
+            three_zone: { label: '三區立場', icon: 'fa-columns' }
+        };
+
+        const defaultTopics = [
+            {
+                id: 'topic-demo-1',
+                mode: 'spectrum',
+                title: 'AI 工具應該全面開放於課堂考試使用嗎？',
+                labels: { left: '不同意', mid: '中立', right: '同意' },
+                isLocked: false,
+                showResults: true,
+                showNames: false,
+                positions: {} // participantId -> { participantId, name, x, y, reason, updatedAt }
+            },
+            {
+                id: 'topic-demo-2',
+                mode: 'quad_cards',
+                title: '高中職以下學校應該全面延後上學時間至 9:00',
+                labels: { tl: '非常同意', tr: '同意', bl: '不同意', br: '非常不同意' },
+                isLocked: false,
+                showResults: true,
+                showNames: false,
+                positions: {}
+            },
+            {
+                id: 'topic-demo-3',
+                mode: 'xy_quadrant',
+                title: '班級推動「無手機自律公約」評估',
+                labels: { left: '不同意', right: '同意', top: '執行容易', bottom: '執行困難' },
+                isLocked: false,
+                showResults: true,
+                showNames: false,
+                positions: {}
+            }
+        ];
+
+        let boardState = {
+            topics: JSON.parse(JSON.stringify(defaultTopics)),
+            activeTopicId: 'topic-demo-1'
+        };
+
+        let stateVersion = 1;
+        let activeConnections = new Map();
+        let hostPeer = null;
+        let hostClaimRetries = 0;
+        let currentRoomId = '';
+        let customBaseUrl = '';
+        let isLargeQr = false;
+        let selectedDotPid = null;
+        let fabToastTimer = null;
+        let modalToastTimer = null;
+        let resetConfirmTimer = null;
+        let resetArmed = false;
+
+        // 參與者端狀態
+        let studentPeer = null;
+        let hostConn = null;
+        let participantId = '';
+        let syncedTopic = null;
+        let syncedPositions = [];
+        let localStateVersion = 0;
+        let studentDraftPos = null; // { x, y }
+        let lastRenderedTopicKey = '';
+        let isDraggingPin = false;
+        let connectTimeoutTimer = null;
+        let studentHeartbeatTimer = null;
+        let studentRetryTimer = null;
+        let lastPongAt = 0;
+        let pendingAckMap = new Map();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (isStudentMode) {
+                initStudentMode();
+            } else {
+                initHostMode();
+            }
+        });
+
+        // ==========================================
+        // 主控端初始化與本機暫存
+        // ==========================================
+        function saveHostState() {
+            try {
+                sessionStorage.setItem('posi_board_state', JSON.stringify(boardState));
+            } catch (e) {}
+        }
+
+        function loadHostState() {
+            try {
+                const raw = sessionStorage.getItem('posi_board_state');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.topics)) {
+                        boardState = parsed;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function generateRoomId() {
+            const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `pos-${code}`;
+        }
+
+        function initHostMode() {
+            loadHostState();
+
+            const savedRoom = sessionStorage.getItem('posi_host_room_id');
+            currentRoomId = savedRoom || generateRoomId();
+            sessionStorage.setItem('posi_host_room_id', currentRoomId);
+
+            if (window.location.protocol === 'file:') {
+                document.getElementById('file-protocol-warning').style.display = 'block';
+            }
+
+            renderHostAll();
+            initScanPanelDrag();
+            safeRenderQrCode();
+            setupHostPeer(currentRoomId);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && hostPeer && hostPeer.disconnected && !hostPeer.destroyed) {
+                    try { hostPeer.reconnect(); } catch (e) {}
+                }
+            });
+        }
+
+        function getShareUrl() {
+            let baseUrl = customBaseUrl.trim();
+            if (!baseUrl) {
+                baseUrl = window.location.origin + window.location.pathname;
+                if (window.location.protocol === 'file:') {
+                    baseUrl = window.location.href.split('?')[0];
+                }
+            }
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            return `${baseUrl}${sep}host=${encodeURIComponent(currentRoomId)}`;
+        }
+
+        function safeRenderQrCode() {
+            document.getElementById('host-room-id').textContent = currentRoomId;
+            const qrBox = document.getElementById('qrcode-box');
+            qrBox.innerHTML = '';
+            if (typeof QRCode === 'undefined') {
+                qrBox.innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);padding:14px;">QR 套件載入中</span>';
+                return;
+            }
+            try {
+                const size = isLargeQr ? 236 : 156;
+                new QRCode(qrBox, {
+                    text: getShareUrl(),
+                    width: size,
+                    height: size,
+                    colorDark: '#1e293b',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {}
+        }
+
+        function toggleQrSize() {
+            isLargeQr = !isLargeQr;
+            const panel = document.getElementById('scan-floating-panel');
+            const btn = document.getElementById('btn-toggle-qr-size');
+            if (isLargeQr) {
+                panel.classList.add('large-qr');
+                btn.innerHTML = '<i class="fa-solid fa-compress"></i> 縮小';
+            } else {
+                panel.classList.remove('large-qr');
+                btn.innerHTML = '<i class="fa-solid fa-expand"></i> 放大';
+            }
+            safeRenderQrCode();
+            keepPanelInViewport();
+        }
+
+        function toggleScanPanel() {
+            const panel = document.getElementById('scan-floating-panel');
+            panel.classList.toggle('show');
+            if (panel.classList.contains('show')) keepPanelInViewport();
+        }
+
+        function closeScanPanel() {
+            document.getElementById('scan-floating-panel').classList.remove('show');
+        }
+
+        function keepPanelInViewport() {
+            const panel = document.getElementById('scan-floating-panel');
+            if (panel.style.left) {
+                const rect = panel.getBoundingClientRect();
+                const maxX = Math.max(0, window.innerWidth - rect.width);
+                const maxY = Math.max(0, window.innerHeight - rect.height);
+                panel.style.left = `${Math.max(0, Math.min(rect.left, maxX))}px`;
+                panel.style.top = `${Math.max(0, Math.min(rect.top, maxY))}px`;
+            }
+        }
+
+        function initScanPanelDrag() {
+            const panel = document.getElementById('scan-floating-panel');
+            const handle = document.getElementById('scan-panel-drag-handle');
+            let dragging = false, offsetX = 0, offsetY = 0;
+
+            handle.addEventListener('mousedown', startDrag);
+            document.addEventListener('mousemove', moveDrag);
+            document.addEventListener('mouseup', endDrag);
+            handle.addEventListener('touchstart', startDrag, { passive: false });
+            document.addEventListener('touchmove', moveDrag, { passive: false });
+            document.addEventListener('touchend', endDrag);
+
+            function startDrag(e) {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                const cx = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                const cy = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+                const rect = panel.getBoundingClientRect();
+                offsetX = cx - rect.left;
+                offsetY = cy - rect.top;
+                if (e.type === 'touchstart') e.preventDefault();
+            }
+
+            function moveDrag(e) {
+                if (!dragging) return;
+                const cx = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                const cy = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+                const rect = panel.getBoundingClientRect();
+                const maxX = Math.max(0, window.innerWidth - rect.width);
+                const maxY = Math.max(0, window.innerHeight - rect.height);
+                panel.style.left = `${Math.max(0, Math.min(cx - offsetX, maxX))}px`;
+                panel.style.top = `${Math.max(0, Math.min(cy - offsetY, maxY))}px`;
+                panel.style.right = 'auto';
+                panel.style.bottom = 'auto';
+                if (e.type === 'touchmove') e.preventDefault();
+            }
+
+            function endDrag() { dragging = false; }
+        }
+
+        function setHostBadge(state, html) {
+            const badge = document.getElementById('host-status-badge');
+            badge.className = `status-badge status-${state}`;
+            badge.innerHTML = html;
+        }
+
+        function setupHostPeer(roomId) {
+            if (typeof Peer === 'undefined') {
+                setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 離線模式');
+                return;
+            }
+            if (hostPeer) {
+                try { hostPeer.destroy(); } catch (e) {}
+            }
+            activeConnections.clear();
+            updateHostMetrics();
+            setHostBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 準備中');
+
+            try {
+                hostPeer = new Peer(roomId, peerConfig);
+            } catch (e) {
+                setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線失敗');
+                return;
+            }
+
+            hostPeer.on('open', (id) => {
+                hostClaimRetries = 0;
+                currentRoomId = id;
+                sessionStorage.setItem('posi_host_room_id', id);
+                safeRenderQrCode();
+                setHostBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已就緒');
+            });
+
+            hostPeer.on('connection', (conn) => {
+                activeConnections.set(conn.peer, conn);
+                updateHostMetrics();
+
+                conn.on('open', () => {
+                    try {
+                        conn.send({ type: 'state_sync', version: stateVersion, state: buildPublicState() });
+                    } catch (e) {}
+                });
+
+                conn.on('data', (data) => {
+                    if (!data || typeof data !== 'object') return;
+                    handleHostIncomingData(conn, data);
+                });
+
+                conn.on('close', () => {
+                    activeConnections.delete(conn.peer);
+                    updateHostMetrics();
+                });
+
+                conn.on('error', () => {
+                    activeConnections.delete(conn.peer);
+                    updateHostMetrics();
+                });
+            });
+
+            hostPeer.on('disconnected', () => {
+                setHostBadge('connecting', '<i class="fa-solid fa-rotate fa-spin"></i> 重連中');
+                setTimeout(() => {
+                    if (hostPeer && !hostPeer.destroyed) {
+                        try { hostPeer.reconnect(); } catch (e) {}
+                    }
+                }, 1200);
+            });
+
+            hostPeer.on('error', (err) => {
+                if (err.type === 'unavailable-id') {
+                    if (hostClaimRetries < 2) {
+                        hostClaimRetries++;
+                        setHostBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 恢復通道中');
+                        setTimeout(() => setupHostPeer(roomId), 1600);
+                    } else {
+                        hostClaimRetries = 0;
+                        currentRoomId = generateRoomId();
+                        sessionStorage.setItem('posi_host_room_id', currentRoomId);
+                        setupHostPeer(currentRoomId);
+                    }
+                } else {
+                    setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 異常');
+                }
+            });
+        }
+
+        function handleHostIncomingData(conn, data) {
+            if (data.type === 'ping') {
+                if (conn.open) {
+                    try {
+                        conn.send({
+                            type: 'pong',
+                            version: stateVersion,
+                            state: Number(data.clientVersion || 0) !== stateVersion ? buildPublicState() : null
+                        });
+                    } catch (e) {}
+                }
+                return;
+            }
+
+            if (data.type === 'hello') {
+                if (conn.open) {
+                    try {
+                        conn.send({ type: 'state_sync', version: stateVersion, state: buildPublicState() });
+                    } catch (e) {}
+                }
+                return;
+            }
+
+            if (data.type === 'submit_position') {
+                const topic = boardState.topics.find(t => t.id === data.topicId);
+                if (!topic || topic.isLocked) {
+                    if (conn.open && data.msgId) {
+                        conn.send({ type: 'ack_pos', msgId: data.msgId, locked: true });
+                    }
+                    return;
+                }
+
+                const pid = String(data.participantId || conn.peer);
+                const name = String(data.name || '').trim().slice(0, 20) || '匿名參與者';
+                const reason = String(data.reason || '').trim().slice(0, 80);
+                const x = Math.max(3, Math.min(97, Number(data.x) || 50));
+                const y = Math.max(6, Math.min(94, Number(data.y) || 50));
+                const isUpdate = Boolean(topic.positions[pid]);
+
+                topic.positions[pid] = {
+                    participantId: pid,
+                    name,
+                    x,
+                    y,
+                    reason,
+                    updatedAt: new Date().toISOString()
+                };
+
+                renderHostAll();
+                broadcastState();
+                notifyFab(isUpdate ? '有同學調整了立場位置' : '收到 1 筆新立場定位');
+
+                if (conn.open) {
+                    conn.send({ type: 'ack_pos', msgId: data.msgId, topicId: topic.id });
+                }
+            }
+        }
+
+        function getActiveTopic() {
+            return boardState.topics.find(t => t.id === boardState.activeTopicId) || boardState.topics[0] || null;
+        }
+
+        function buildPublicState() {
+            const topic = getActiveTopic();
+            if (!topic) return { topic: null, positions: [] };
+
+            const safeTopic = {
+                id: topic.id,
+                mode: topic.mode,
+                title: topic.title,
+                labels: topic.labels,
+                isLocked: topic.isLocked,
+                showResults: topic.showResults
+            };
+
+            const safePositions = topic.showResults
+                ? Object.values(topic.positions).map(p => ({
+                    participantId: p.participantId,
+                    x: p.x,
+                    y: p.y
+                }))
+                : [];
+
+            return { topic: safeTopic, positions: safePositions };
+        }
+
+        function broadcastState() {
+            stateVersion++;
+            saveHostState();
+            const payload = { type: 'state_sync', version: stateVersion, state: buildPublicState() };
+            activeConnections.forEach((conn, peerId) => {
+                if (conn && conn.open) {
+                    try { conn.send(payload); } catch (e) { activeConnections.delete(peerId); }
+                } else {
+                    activeConnections.delete(peerId);
+                }
+            });
+            updateHostMetrics();
+        }
+
+        function updateHostMetrics() {
+            const topic = getActiveTopic();
+            const posCount = topic ? Object.keys(topic.positions).length : 0;
+            document.getElementById('connected-count').textContent = activeConnections.size;
+            document.getElementById('topic-pos-count').textContent = posCount;
+            document.getElementById('fab-badge-count').textContent = posCount;
+        }
+
+        function notifyFab(text) {
+            const toast = document.getElementById('fab-toast');
+            document.getElementById('fab-toast-text').textContent = text;
+            toast.classList.add('show');
+            clearTimeout(fabToastTimer);
+            fabToastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function showModalToast(html) {
+            const el = document.getElementById('modal-toast');
+            el.innerHTML = html;
+            clearTimeout(modalToastTimer);
+            modalToastTimer = setTimeout(() => { el.innerHTML = ''; }, 2600);
+        }
+
+        function recreateHostRoom() {
+            hostClaimRetries = 0;
+            currentRoomId = generateRoomId();
+            sessionStorage.setItem('posi_host_room_id', currentRoomId);
+            setupHostPeer(currentRoomId);
+            safeRenderQrCode();
+            showModalToast('<i class="fa-solid fa-circle-check"></i> 已更換代碼');
+        }
+
+        function applyCustomBaseUrl() {
+            customBaseUrl = document.getElementById('custom-base-url').value.trim();
+            safeRenderQrCode();
+            showModalToast('<i class="fa-solid fa-circle-check"></i> 已更新網址');
+        }
+
+        function copyShareUrl() {
+            const url = getShareUrl();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    showModalToast('<i class="fa-solid fa-check"></i> 已複製連結');
+                }).catch(() => {});
+            }
+        }
+
+        // ==========================================
+        // 立場計算、圓點配色與區間判讀
+        // ==========================================
+        function getDotColor(topic, x, y) {
+            if (topic.mode === 'quad_cards') {
+                if (x < 50 && y < 50) return '#10b981';
+                if (x >= 50 && y < 50) return '#3b82f6';
+                if (x < 50 && y >= 50) return '#f59e0b';
+                return '#ef4444';
+            }
+            if (topic.mode === 'xy_quadrant') {
+                if (x >= 50 && y < 50) return '#10b981';
+                if (x < 50 && y < 50) return '#6366f1';
+                if (x < 50 && y >= 50) return '#ef4444';
+                return '#f59e0b';
+            }
+            if (topic.mode === 'three_zone') {
+                if (x < 33.33) return '#ef4444';
+                if (x <= 66.66) return '#64748b';
+                return '#10b981';
+            }
+            // spectrum
+            if (x < 40) return '#ef4444';
+            if (x <= 60) return '#64748b';
+            return '#10b981';
+        }
+
+        function describePosition(topic, x, y) {
+            const L = topic.labels;
+            if (topic.mode === 'spectrum') {
+                const pct = Math.round(x);
+                if (x < 40) return `${L.left}端 (${pct}%)`;
+                if (x > 60) return `${L.right}端 (${pct}%)`;
+                return `${L.mid || '中立'} (${pct}%)`;
+            }
+            if (topic.mode === 'three_zone') {
+                if (x < 33.33) return L.left;
+                if (x <= 66.66) return L.mid || '中立';
+                return L.right;
+            }
+            if (topic.mode === 'quad_cards') {
+                if (x < 50 && y < 50) return L.tl;
+                if (x >= 50 && y < 50) return L.tr;
+                if (x < 50 && y >= 50) return L.bl;
+                return L.br;
+            }
+            if (topic.mode === 'xy_quadrant') {
+                const h = x >= 50 ? L.right : L.left;
+                const v = y < 50 ? L.top : L.bottom;
+                return `${h}・${v}`;
+            }
+            return '';
+        }
+
+        function buildBoardSurfaceHtml(topic, isInteractive) {
+            const L = topic.labels;
+            if (topic.mode === 'spectrum') {
+                return `
+                    <div class="board-surface board-spectrum ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
+                        <div class="spectrum-line"></div>
+                        <div class="spectrum-center-tick"></div>
+                        <span class="spectrum-end-label left">${escapeHtml(L.left)}</span>
+                        ${L.mid ? `<span class="spectrum-end-label center">${escapeHtml(L.mid)}</span>` : ''}
+                        <span class="spectrum-end-label right">${escapeHtml(L.right)}</span>
+                        <div class="dots-layer" id="board-dots-layer"></div>
+                    </div>
+                `;
+            }
+            if (topic.mode === 'three_zone') {
+                return `
+                    <div class="board-surface board-three ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
+                        <div class="zone-col z-left">${escapeHtml(L.left)}</div>
+                        <div class="zone-col z-mid">${escapeHtml(L.mid || '中立')}</div>
+                        <div class="zone-col z-right">${escapeHtml(L.right)}</div>
+                        <div class="dots-layer" id="board-dots-layer"></div>
+                    </div>
+                `;
+            }
+            if (topic.mode === 'quad_cards') {
+                return `
+                    <div class="board-surface board-quad-cards ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
+                        <div class="quad-cell q-tl"><span class="quad-label-pill">${escapeHtml(L.tl)}</span></div>
+                        <div class="quad-cell q-tr"><span class="quad-label-pill">${escapeHtml(L.tr)}</span></div>
+                        <div class="quad-cell q-bl"><span class="quad-label-pill">${escapeHtml(L.bl)}</span></div>
+                        <div class="quad-cell q-br"><span class="quad-label-pill">${escapeHtml(L.br)}</span></div>
+                        <div class="dots-layer" id="board-dots-layer"></div>
+                    </div>
+                `;
+            }
+            // xy_quadrant
+            return `
+                <div class="board-surface board-xy ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
+                    <div class="xy-axis-h"></div>
+                    <div class="xy-axis-v"></div>
+                    <span class="xy-label top">${escapeHtml(L.top)}</span>
+                    <span class="xy-label bottom">${escapeHtml(L.bottom)}</span>
+                    <span class="xy-label left">${escapeHtml(L.left)}</span>
+                    <span class="xy-label right">${escapeHtml(L.right)}</span>
+                    <div class="dots-layer" id="board-dots-layer"></div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 主控端渲染與互動
+        // ==========================================
+        function selectHostTopic(tid) {
+            boardState.activeTopicId = tid;
+            selectedDotPid = null;
+            renderHostAll();
+            broadcastState();
+        }
+
+        function toggleTopicLock() {
+            const topic = getActiveTopic();
+            if (!topic) return;
+            topic.isLocked = !topic.isLocked;
+            renderHostAll();
+            broadcastState();
+        }
+
+        function toggleShowResults() {
+            const topic = getActiveTopic();
+            if (!topic) return;
+            topic.showResults = !topic.showResults;
+            renderHostAll();
+            broadcastState();
+        }
+
+        function toggleShowNames() {
+            const topic = getActiveTopic();
+            if (!topic) return;
+            topic.showNames = !topic.showNames;
+            saveHostState();
+            renderHostAll();
+        }
+
+        function deleteCurrentTopic() {
+            const topic = getActiveTopic();
+            if (!topic) return;
+            boardState.topics = boardState.topics.filter(t => t.id !== topic.id);
+            boardState.activeTopicId = boardState.topics[0] ? boardState.topics[0].id : null;
+            selectedDotPid = null;
+            renderHostAll();
+            broadcastState();
+        }
+
+        function inspectHostDot(pid) {
+            selectedDotPid = selectedDotPid === pid ? null : pid;
+            renderHostDotDetail();
+        }
+
+        function renderHostDotDetail() {
+            const bar = document.getElementById('dot-detail-bar');
+            if (!bar) return;
+            const topic = getActiveTopic();
+            if (!topic || !selectedDotPid || !topic.positions[selectedDotPid]) {
+                bar.classList.remove('show');
+                return;
+            }
+            const pos = topic.positions[selectedDotPid];
+            const displayAuthor = topic.showNames ? escapeHtml(pos.name) : '匿名參與者（點「顯示姓名」或名單可檢視）';
+            const zoneLabel = describePosition(topic, pos.x, pos.y);
+            const reasonHtml = pos.reason
+                ? `<span><i class="fa-solid fa-comment-dots" style="color:var(--brand-color);"></i> ${escapeHtml(pos.reason)}</span>`
+                : '<span style="color:var(--text-muted);">未填寫理由</span>';
+
+            bar.innerHTML = `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                    <strong><i class="fa-solid fa-location-dot" style="color:${getDotColor(topic, pos.x, pos.y)};"></i> ${displayAuthor}</strong>
+                    <span class="topic-meta-badge">${escapeHtml(zoneLabel)}</span>
+                    ${reasonHtml}
+                </div>
+                <button type="button" class="icon-btn" onclick="selectedDotPid=null; renderHostDotDetail();" style="width:28px;height:28px;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            bar.classList.add('show');
+        }
+
+        function renderHostAll() {
+            updateHostMetrics();
+            const strip = document.getElementById('topic-strip');
+            strip.innerHTML = boardState.topics.map(t => {
+                const isActive = t.id === boardState.activeTopicId;
+                const meta = modeMeta[t.mode] || modeMeta.spectrum;
+                return `
+                    <button type="button" class="topic-pill ${isActive ? 'active' : ''}" onclick="selectHostTopic('${t.id}')" title="${escapeHtml(t.title)}">
+                        ${isActive ? '<span class="live-dot"></span>' : `<i class="fa-solid ${meta.icon}" style="color:var(--text-muted);"></i>`}
+                        <span class="topic-pill-text">${escapeHtml(t.title)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const topic = getActiveTopic();
+            const lockBtn = document.getElementById('btn-lock-topic');
+            const blindBtn = document.getElementById('btn-toggle-blind');
+            const namesBtn = document.getElementById('btn-toggle-names');
+            const stage = document.getElementById('board-stage');
+
+            if (!topic) {
+                lockBtn.style.display = 'none';
+                blindBtn.style.display = 'none';
+                namesBtn.style.display = 'none';
+                stage.innerHTML = `
+                    <div style="text-align:center;padding:42px 16px;color:var(--text-muted);">
+                        <i class="fa-solid fa-compass" style="font-size:2.4rem;opacity:0.4;display:block;margin-bottom:8px;"></i>
+                        尚未建立立場議題，請點擊上方「新增立場議題」！
+                    </div>
+                `;
+                return;
+            }
+
+            lockBtn.style.display = 'inline-flex';
+            blindBtn.style.display = 'inline-flex';
+            namesBtn.style.display = 'inline-flex';
+
+            lockBtn.classList.toggle('active', topic.isLocked);
+            lockBtn.innerHTML = topic.isLocked
+                ? '<i class="fa-solid fa-lock"></i> 已鎖定立場'
+                : '<i class="fa-solid fa-lock-open"></i> 開放定位中';
+
+            blindBtn.classList.toggle('active', topic.showResults);
+            blindBtn.innerHTML = topic.showResults
+                ? '<i class="fa-solid fa-eye"></i> 顯示落點'
+                : '<i class="fa-solid fa-eye-slash"></i> 盲投隱藏中';
+
+            namesBtn.classList.toggle('active', topic.showNames);
+            namesBtn.innerHTML = topic.showNames
+                ? '<i class="fa-solid fa-id-badge"></i> 已顯示姓名'
+                : '<i class="fa-solid fa-user-secret"></i> 匿名圓點';
+
+            const positions = Object.values(topic.positions);
+            const meta = modeMeta[topic.mode] || modeMeta.spectrum;
+
+            stage.innerHTML = `
+                <div class="stage-header">
+                    <div>
+                        <h2 class="topic-title">${escapeHtml(topic.title)}</h2>
+                        <span class="topic-meta-badge">
+                            <i class="fa-solid ${meta.icon}"></i> ${meta.label}
+                            &nbsp;|&nbsp;
+                            <i class="fa-solid fa-users"></i> ${positions.length} 人已定位
+                        </span>
+                    </div>
+                </div>
+                <div class="board-wrapper">
+                    ${buildBoardSurfaceHtml(topic, false)}
+                    ${!topic.showResults ? `
+                        <div class="blind-placeholder">
+                            <i class="fa-solid fa-eye-slash" style="font-size:2rem;"></i>
+                            <span>落點暫時隱藏中（已收集 ${positions.length} 人定位）</span>
+                        </div>
+                    ` : ''}
+                </div>
+                <div class="dot-detail-bar" id="dot-detail-bar"></div>
+                <div class="zone-stats-grid" id="zone-stats-grid"></div>
+            `;
+
+            if (topic.showResults) {
+                renderDotsOnLayer(topic, positions, topic.showNames, true);
+            }
+            renderZoneStats(topic, positions);
+            renderHostDotDetail();
+        }
+
+        function renderDotsOnLayer(topic, positions, showNames, includeAverage) {
+            const layer = document.getElementById('board-dots-layer');
+            if (!layer) return;
+
+            let html = positions.map(p => {
+                const color = getDotColor(topic, p.x, p.y);
+                const yPos = (topic.mode === 'spectrum' || topic.mode === 'three_zone')
+                    ? Math.max(24, Math.min(82, p.y))
+                    : p.y;
+                return `
+                    <div class="stance-dot" style="left:${p.x}%;top:${yPos}%;background:${color};" onclick="inspectHostDot('${escapeAttr(p.participantId)}')" title="${showNames ? escapeHtml(p.name) : '點擊檢視'}">
+                        ${showNames ? `<span class="dot-name-tag">${escapeHtml(p.name)}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            if (includeAverage && positions.length > 0 && (topic.mode === 'spectrum' || topic.mode === 'xy_quadrant')) {
+                const avgX = positions.reduce((acc, p) => acc + p.x, 0) / positions.length;
+                const avgY = topic.mode === 'spectrum'
+                    ? 50
+                    : positions.reduce((acc, p) => acc + p.y, 0) / positions.length;
+                html += `<div class="avg-marker" style="left:${avgX.toFixed(1)}%;top:${avgY.toFixed(1)}%;" title="全體平均落點"></div>`;
+            }
+
+            layer.innerHTML = html;
+        }
+
+        function renderZoneStats(topic, positions) {
+            const grid = document.getElementById('zone-stats-grid');
+            if (!grid) return;
+            const total = positions.length;
+            const L = topic.labels;
+            let items = [];
+
+            if (topic.mode === 'spectrum') {
+                const cLeft = positions.filter(p => p.x < 40).length;
+                const cMid = positions.filter(p => p.x >= 40 && p.x <= 60).length;
+                const cRight = positions.filter(p => p.x > 60).length;
+                const avgPct = total > 0 ? Math.round(positions.reduce((s, p) => s + p.x, 0) / total) : 50;
+                items = [
+                    { name: L.left, count: cLeft, color: '#ef4444' },
+                    { name: L.mid || '中立', count: cMid, color: '#64748b' },
+                    { name: L.right, count: cRight, color: '#10b981' },
+                    { name: '平均光譜位置', text: total > 0 ? `${avgPct}%` : '--', color: '#1e293b' }
+                ];
+            } else if (topic.mode === 'three_zone') {
+                const cLeft = positions.filter(p => p.x < 33.33).length;
+                const cMid = positions.filter(p => p.x >= 33.33 && p.x <= 66.66).length;
+                const cRight = positions.filter(p => p.x > 66.66).length;
+                items = [
+                    { name: L.left, count: cLeft, color: '#ef4444' },
+                    { name: L.mid || '中立', count: cMid, color: '#64748b' },
+                    { name: L.right, count: cRight, color: '#10b981' }
+                ];
+            } else if (topic.mode === 'quad_cards') {
+                items = [
+                    { name: L.tl, count: positions.filter(p => p.x < 50 && p.y < 50).length, color: '#10b981' },
+                    { name: L.tr, count: positions.filter(p => p.x >= 50 && p.y < 50).length, color: '#3b82f6' },
+                    { name: L.bl, count: positions.filter(p => p.x < 50 && p.y >= 50).length, color: '#f59e0b' },
+                    { name: L.br, count: positions.filter(p => p.x >= 50 && p.y >= 50).length, color: '#ef4444' }
+                ];
+            } else if (topic.mode === 'xy_quadrant') {
+                items = [
+                    { name: `${L.right}・${L.top}`, count: positions.filter(p => p.x >= 50 && p.y < 50).length, color: '#10b981' },
+                    { name: `${L.left}・${L.top}`, count: positions.filter(p => p.x < 50 && p.y < 50).length, color: '#6366f1' },
+                    { name: `${L.left}・${L.bottom}`, count: positions.filter(p => p.x < 50 && p.y >= 50).length, color: '#ef4444' },
+                    { name: `${L.right}・${L.bottom}`, count: positions.filter(p => p.x >= 50 && p.y >= 50).length, color: '#f59e0b' }
+                ];
+            }
+
+            grid.innerHTML = items.map(it => {
+                const valStr = it.text !== undefined
+                    ? it.text
+                    : `${it.count} 人 (${total > 0 ? Math.round((it.count / total) * 100) : 0}%)`;
+                return `
+                    <div class="zone-stat-card">
+                        <span class="zone-stat-name">
+                            <span style="width:10px;height:10px;border-radius:50%;background:${it.color};display:inline-block;"></span>
+                            ${escapeHtml(it.name)}
+                        </span>
+                        <span class="zone-stat-val">${valStr}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 新增立場議題彈窗
+        // ==========================================
+        function showTopicFormError(msg) {
+            const box = document.getElementById('create-topic-error');
+            const text = document.getElementById('create-topic-error-text');
+            if (!msg) {
+                box.classList.remove('show');
+                text.textContent = '';
+            } else {
+                text.textContent = msg;
+                box.classList.add('show');
+            }
+        }
+
+        function openCreateTopicModal() {
+            showTopicFormError('');
+            document.getElementById('new-topic-mode').value = 'spectrum';
+            document.getElementById('new-topic-title').value = '';
+            handleTopicModeChange();
+            document.getElementById('create-topic-modal').classList.add('show');
+            setTimeout(() => document.getElementById('new-topic-title').focus(), 60);
+        }
+
+        function closeCreateTopicModal() {
+            document.getElementById('create-topic-modal').classList.remove('show');
+        }
+
+        function handleTopicModeChange() {
+            showTopicFormError('');
+            const mode = document.getElementById('new-topic-mode').value;
+            document.getElementById('cfg-spectrum-fields').style.display =
+                (mode === 'spectrum' || mode === 'three_zone') ? 'block' : 'none';
+            document.getElementById('cfg-quad-fields').style.display =
+                mode === 'quad_cards' ? 'block' : 'none';
+            document.getElementById('cfg-xy-fields').style.display =
+                mode === 'xy_quadrant' ? 'block' : 'none';
+
+            if (mode === 'three_zone') {
+                document.getElementById('cfg-left-label').value = '反對';
+                document.getElementById('cfg-mid-label').value = '中立';
+                document.getElementById('cfg-right-label').value = '支持';
+            } else if (mode === 'spectrum') {
+                document.getElementById('cfg-left-label').value = '不同意';
+                document.getElementById('cfg-mid-label').value = '中立';
+                document.getElementById('cfg-right-label').value = '同意';
+            }
+        }
+
+        function confirmCreateTopic() {
+            const mode = document.getElementById('new-topic-mode').value;
+            const title = document.getElementById('new-topic-title').value.trim();
+            if (!title) {
+                showTopicFormError('請輸入議題名稱');
+                document.getElementById('new-topic-title').focus();
+                return;
+            }
+
+            let labels = {};
+            if (mode === 'spectrum' || mode === 'three_zone') {
+                labels = {
+                    left: document.getElementById('cfg-left-label').value.trim() || '不同意',
+                    mid: document.getElementById('cfg-mid-label').value.trim(),
+                    right: document.getElementById('cfg-right-label').value.trim() || '同意'
+                };
+            } else if (mode === 'quad_cards') {
+                labels = {
+                    tl: document.getElementById('cfg-q-tl').value.trim() || '非常同意',
+                    tr: document.getElementById('cfg-q-tr').value.trim() || '同意',
+                    bl: document.getElementById('cfg-q-bl').value.trim() || '不同意',
+                    br: document.getElementById('cfg-q-br').value.trim() || '非常不同意'
+                };
+            } else if (mode === 'xy_quadrant') {
+                labels = {
+                    left: document.getElementById('cfg-xy-left').value.trim() || '不同意',
+                    right: document.getElementById('cfg-xy-right').value.trim() || '同意',
+                    top: document.getElementById('cfg-xy-top').value.trim() || '非常重要',
+                    bottom: document.getElementById('cfg-xy-bottom').value.trim() || '較不在意'
+                };
+            }
+
+            const newTopic = {
+                id: 'topic-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                mode,
+                title,
+                labels,
+                isLocked: false,
+                showResults: true,
+                showNames: false,
+                positions: {}
+            };
+
+            boardState.topics.push(newTopic);
+            boardState.activeTopicId = newTopic.id;
+            selectedDotPid = null;
+            closeCreateTopicModal();
+            renderHostAll();
+            broadcastState();
+            notifyFab('已新增並切換立場議題');
+        }
+
+        // ==========================================
+        // 立場名單彈窗
+        // ==========================================
+        function openRosterModal() {
+            const topic = getActiveTopic();
+            const body = document.getElementById('roster-list-body');
+            if (!topic) {
+                body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">目前無議題</div>';
+            } else {
+                const list = Object.values(topic.positions);
+                list.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+                if (list.length === 0) {
+                    body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-muted);">本題尚未有人定位立場</div>';
+                } else {
+                    body.innerHTML = list.map(p => {
+                        const color = getDotColor(topic, p.x, p.y);
+                        const zone = describePosition(topic, p.x, p.y);
+                        return `
+                            <div class="roster-item">
+                                <div class="roster-item-top">
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <span class="roster-zone-tag" style="background:${color};">${escapeHtml(zone)}</span>
+                                        <strong>${escapeHtml(p.name)}</strong>
+                                    </div>
+                                    <div style="display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:0.8rem;">
+                                        <span>${formatTime(p.updatedAt)}</span>
+                                        <button type="button" class="icon-btn" onclick="removeParticipantPosition('${escapeAttr(p.participantId)}')" title="移除" style="width:28px;height:28px;color:var(--rose);">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                ${p.reason ? `<div style="font-size:0.88rem;color:#475569;">${escapeHtml(p.reason)}</div>` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+            document.getElementById('roster-modal').classList.add('show');
+        }
+
+        function closeRosterModal() {
+            document.getElementById('roster-modal').classList.remove('show');
+        }
+
+        function removeParticipantPosition(pid) {
+            const topic = getActiveTopic();
+            if (!topic || !topic.positions[pid]) return;
+            delete topic.positions[pid];
+            renderHostAll();
+            broadcastState();
+            openRosterModal();
+        }
+
+        // ==========================================
+        // JSON 一鍵匯出 / 匯入 & 清空重置
+        // ==========================================
+        function exportJson() {
+            const payload = {
+                app: 'PosiShen立場表態板',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                boardState
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `PosiShen立場紀錄_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            notifyFab('已匯出 JSON 紀錄');
+        }
+
+        function triggerImportJson() {
+            const input = document.getElementById('json-import-input');
+            input.value = '';
+            input.click();
+        }
+
+        function handleImportJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || !data.boardState || !Array.isArray(data.boardState.topics)) {
+                        throw new Error('格式無效');
+                    }
+                    boardState = {
+                        topics: data.boardState.topics,
+                        activeTopicId: data.boardState.activeTopicId || (data.boardState.topics[0] ? data.boardState.topics[0].id : null)
+                    };
+                    selectedDotPid = null;
+                    renderHostAll();
+                    broadcastState();
+                    notifyFab('JSON 匯入成功');
+                } catch (err) {
+                    notifyFab('匯入失敗，請確認 JSON 格式');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function resetAllPositions() {
+            const btn = document.getElementById('btn-reset-all');
+            if (!resetArmed) {
+                resetArmed = true;
+                btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 再點一次確認清空';
+                clearTimeout(resetConfirmTimer);
+                resetConfirmTimer = setTimeout(() => {
+                    resetArmed = false;
+                    btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> 清空落點';
+                }, 3000);
+                return;
+            }
+            resetArmed = false;
+            clearTimeout(resetConfirmTimer);
+            btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> 清空落點';
+
+            const topic = getActiveTopic();
+            if (topic) topic.positions = {};
+            selectedDotPid = null;
+            renderHostAll();
+            broadcastState();
+            notifyFab('已清空本題落點');
+        }
+
+        // ==========================================
+        // 參與者手機端邏輯 (含心跳保活、可靠傳送、觸控定位)
+        // ==========================================
+        function initStudentMode() {
+            participantId = sessionStorage.getItem('posi_student_id');
+            if (!participantId) {
+                participantId = 'stu-' + Math.random().toString(36).slice(2, 10);
+                sessionStorage.setItem('posi_student_id', participantId);
+            }
+
+            document.getElementById('host-fab-container').style.display = 'none';
+            document.getElementById('scan-floating-panel').style.display = 'none';
+            document.getElementById('host-controls').style.display = 'none';
+            document.getElementById('host-session-bar').style.display = 'none';
+            document.getElementById('student-bar').style.display = 'flex';
+            document.getElementById('header-sub').textContent = '點擊或拖曳定位你的立場位置';
+
+            const nameInput = document.getElementById('student-name-input');
+            const savedName = sessionStorage.getItem('posi_student_name');
+            if (savedName) nameInput.value = savedName;
+            nameInput.addEventListener('input', () => {
+                sessionStorage.setItem('posi_student_name', nameInput.value);
+            });
+            nameInput.addEventListener('change', () => {
+                if (studentDraftPos && syncedTopic && !syncedTopic.isLocked) {
+                    sendStudentPosition();
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) verifyStudentConnection();
+            });
+            window.addEventListener('online', () => {
+                verifyStudentConnection();
+            });
+
+            setupStudentPeer();
+        }
+
+        function getStudentName() {
+            return document.getElementById('student-name-input').value.trim() || '匿名參與者';
+        }
+
+        function setStudentHint(html) {
+            document.getElementById('student-hint-msg').innerHTML = html;
+        }
+
+        function setStudentBadge(state, html) {
+            const badge = document.getElementById('student-status-badge');
+            badge.className = `status-badge status-${state}`;
+            badge.innerHTML = html;
+        }
+
+        function setupStudentPeer() {
+            if (typeof Peer === 'undefined') {
+                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線元件載入失敗');
+                return;
+            }
+            if (studentPeer) {
+                try { studentPeer.destroy(); } catch (e) {}
+            }
+            setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 連線中');
+            document.getElementById('btn-student-reconnect').style.display = 'none';
+
+            studentPeer = new Peer(peerConfig);
+            studentPeer.on('open', () => connectToHost());
+            studentPeer.on('disconnected', () => {
+                if (studentPeer && !studentPeer.destroyed) {
+                    try { studentPeer.reconnect(); } catch (e) {}
+                }
+            });
+            studentPeer.on('error', (err) => {
+                if (err.type === 'peer-unavailable') {
+                    setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 等待大屏連線中');
+                    scheduleStudentReconnect(2000);
+                } else {
+                    setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線異常');
+                    document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                }
+            });
+        }
+
+        function scheduleStudentReconnect(delayMs) {
+            clearTimeout(studentRetryTimer);
+            studentRetryTimer = setTimeout(() => reconnectToHost(false), delayMs);
+        }
+
+        function connectToHost() {
+            clearTimeout(connectTimeoutTimer);
+            clearInterval(studentHeartbeatTimer);
+            setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 連線中');
+
+            if (hostConn) {
+                try { hostConn.close(); } catch (e) {}
+            }
+            hostConn = studentPeer.connect(targetHostId, { reliable: true });
+
+            connectTimeoutTimer = setTimeout(() => {
+                if (!hostConn || !hostConn.open) {
+                    setStudentBadge('error', '<i class="fa-solid fa-clock"></i> 連線逾時');
+                    document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                }
+            }, 9000);
+
+            hostConn.on('open', () => {
+                clearTimeout(connectTimeoutTimer);
+                lastPongAt = Date.now();
+                setStudentBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已即時連線');
+                document.getElementById('btn-student-reconnect').style.display = 'none';
+                hostConn.send({ type: 'hello' });
+                flushPendingPositions();
+                startStudentHeartbeat();
+            });
+
+            hostConn.on('data', (data) => {
+                if (!data || typeof data !== 'object') return;
+                lastPongAt = Date.now();
+
+                if (data.msgId && pendingAckMap.has(data.msgId)) {
+                    const entry = pendingAckMap.get(data.msgId);
+                    clearTimeout(entry.timer);
+                    pendingAckMap.delete(data.msgId);
+                }
+
+                if (data.type === 'state_sync' && data.state) {
+                    if (typeof data.version === 'number') localStateVersion = data.version;
+                    syncedTopic = data.state.topic;
+                    syncedPositions = data.state.positions || [];
+                    renderStudentStage();
+                } else if (data.type === 'pong') {
+                    if (data.state && typeof data.version === 'number' && data.version !== localStateVersion) {
+                        localStateVersion = data.version;
+                        syncedTopic = data.state.topic;
+                        syncedPositions = data.state.positions || [];
+                        renderStudentStage();
+                    }
+                } else if (data.type === 'ack_pos') {
+                    setStudentHint(data.locked
+                        ? '<span style="color:#b45309;"><i class="fa-solid fa-lock"></i> 主講人已鎖定立場定位</span>'
+                        : '<span style="color:var(--emerald);"><i class="fa-solid fa-circle-check"></i> 你的立場已送達大屏！（拖曳可調整）</span>');
+                }
+            });
+
+            hostConn.on('close', () => {
+                clearInterval(studentHeartbeatTimer);
+                setStudentBadge('error', '<i class="fa-solid fa-link-slash"></i> 連線中斷');
+                document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                scheduleStudentReconnect(2500);
+            });
+
+            hostConn.on('error', () => {
+                clearInterval(studentHeartbeatTimer);
+                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線失敗');
+                document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+            });
+        }
+
+        function startStudentHeartbeat() {
+            clearInterval(studentHeartbeatTimer);
+            studentHeartbeatTimer = setInterval(() => {
+                if (!hostConn || !hostConn.open) {
+                    reconnectToHost(false);
+                    return;
+                }
+                if (Date.now() - lastPongAt > 11000) {
+                    reconnectToHost(false);
+                    return;
+                }
+                try { hostConn.send({ type: 'ping', clientVersion: localStateVersion }); } catch (e) { reconnectToHost(false); }
+            }, 4000);
+        }
+
+        function verifyStudentConnection() {
+            if (!hostConn || !hostConn.open) {
+                reconnectToHost(false);
+                return;
+            }
+            try { hostConn.send({ type: 'ping', clientVersion: localStateVersion }); } catch (e) { reconnectToHost(false); }
+        }
+
+        function reconnectToHost(manual) {
+            if (manual) setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 重新連線中');
+            if (studentPeer && !studentPeer.destroyed && studentPeer.open) {
+                connectToHost();
+            } else {
+                setupStudentPeer();
+            }
+        }
+
+        function sendReliablePosition(payload) {
+            const msgId = 'pos-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+            const fullPayload = { ...payload, msgId };
+            const entry = { payload: fullPayload, retries: 0, timer: null };
+            pendingAckMap.set(msgId, entry);
+            attemptSendPos(msgId, entry);
+        }
+
+        function attemptSendPos(msgId, entry) {
+            if (hostConn && hostConn.open) {
+                try { hostConn.send(entry.payload); } catch (e) {}
+            } else {
+                reconnectToHost(false);
+            }
+            clearTimeout(entry.timer);
+            entry.timer = setTimeout(() => {
+                if (!pendingAckMap.has(msgId)) return;
+                if (entry.retries < 3) {
+                    entry.retries++;
+                    reconnectToHost(false);
+                    attemptSendPos(msgId, entry);
+                } else {
+                    pendingAckMap.delete(msgId);
+                    setStudentHint('<span style="color:var(--rose);"><i class="fa-solid fa-triangle-exclamation"></i> 傳送逾時，請點擊重連後再試</span>');
+                }
+            }, 2200);
+        }
+
+        function flushPendingPositions() {
+            pendingAckMap.forEach((entry) => {
+                if (hostConn && hostConn.open) {
+                    try { hostConn.send(entry.payload); } catch (e) {}
+                }
+            });
+        }
+
+        function switchStudentIdentity() {
+            participantId = 'stu-' + Math.random().toString(36).slice(2, 10);
+            sessionStorage.setItem('posi_student_id', participantId);
+            sessionStorage.removeItem('posi_student_name');
+            document.getElementById('student-name-input').value = '';
+            studentDraftPos = null;
+            const reasonEl = document.getElementById('student-reason-input');
+            if (reasonEl) reasonEl.value = '';
+            setStudentHint('<i class="fa-solid fa-user-check"></i> 已切換為下一位參與者，請點圖定位');
+            lastRenderedTopicKey = '';
+            renderStudentStage();
+        }
+
+        function renderStudentStage() {
+            const stage = document.getElementById('board-stage');
+            if (!syncedTopic) {
+                lastRenderedTopicKey = '';
+                stage.innerHTML = `
+                    <div style="text-align:center;padding:42px 16px;color:var(--text-muted);">
+                        <i class="fa-solid fa-hourglass-half" style="font-size:2rem;opacity:0.4;display:block;margin-bottom:8px;"></i>
+                        等待主講人開啟立場議題...
+                    </div>
+                `;
+                return;
+            }
+
+            const topicKey = `${syncedTopic.id}|${syncedTopic.mode}|${syncedTopic.isLocked}`;
+            const isSameStructure = (topicKey === lastRenderedTopicKey && document.getElementById('active-board-surface'));
+
+            if (!isSameStructure) {
+                if (lastRenderedTopicKey.split('|')[0] !== syncedTopic.id) {
+                    studentDraftPos = null;
+                }
+                lastRenderedTopicKey = topicKey;
+                const meta = modeMeta[syncedTopic.mode] || modeMeta.spectrum;
+
+                stage.innerHTML = `
+                    <div class="stage-header">
+                        <div>
+                            <h2 class="topic-title">${escapeHtml(syncedTopic.title)}</h2>
+                            <span class="topic-meta-badge">
+                                <i class="fa-solid ${meta.icon}"></i> ${meta.label}
+                                ${syncedTopic.isLocked ? ' &nbsp;|&nbsp; <i class="fa-solid fa-lock"></i> 已鎖定' : ''}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="board-wrapper">
+                        ${buildBoardSurfaceHtml(syncedTopic, !syncedTopic.isLocked)}
+                        ${syncedTopic.isLocked ? `
+                            <div class="blind-placeholder" style="background:rgba(248,250,252,0.55);backdrop-filter:none;">
+                                <i class="fa-solid fa-lock" style="font-size:1.6rem;"></i>
+                                <span>已鎖定定位</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="student-position-readout" id="student-pos-readout">
+                        <span><i class="fa-solid fa-location-dot"></i> <span id="student-pos-text">${studentDraftPos ? describePosition(syncedTopic, studentDraftPos.x, studentDraftPos.y) : '尚未定位（請在上方圖板點擊或拖曳）'}</span></span>
+                    </div>
+                    ${!syncedTopic.isLocked ? `
+                        <div class="reason-input-row">
+                            <input type="text" id="student-reason-input" maxlength="80" placeholder="一句話說明你的立場理由（選填，最多 80 字）" onkeydown="if(event.key==='Enter') submitReasonUpdate()">
+                            <button type="button" class="btn-ui primary" onclick="submitReasonUpdate()">
+                                <i class="fa-solid fa-paper-plane"></i> 更新理由
+                            </button>
+                        </div>
+                    ` : ''}
+                `;
+
+                if (!syncedTopic.isLocked) {
+                    attachStudentBoardInteraction();
+                }
+            }
+
+            // 更新圖板上的其他同學落點 + 自己的落點（不影響輸入框）
+            updateStudentBoardDots();
+        }
+
+        function updateStudentBoardDots() {
+            const layer = document.getElementById('board-dots-layer');
+            if (!layer || !syncedTopic) return;
+
+            let html = '';
+            if (syncedTopic.showResults && Array.isArray(syncedPositions)) {
+                html += syncedPositions
+                    .filter(p => p.participantId !== participantId)
+                    .map(p => {
+                        const color = getDotColor(syncedTopic, p.x, p.y);
+                        const yPos = (syncedTopic.mode === 'spectrum' || syncedTopic.mode === 'three_zone')
+                            ? Math.max(24, Math.min(82, p.y))
+                            : p.y;
+                        return `<div class="stance-dot" style="left:${p.x}%;top:${yPos}%;background:${color};opacity:0.62;pointer-events:none;"></div>`;
+                    }).join('');
+            }
+
+            if (studentDraftPos) {
+                const myColor = getDotColor(syncedTopic, studentDraftPos.x, studentDraftPos.y);
+                const yPos = (syncedTopic.mode === 'spectrum' || syncedTopic.mode === 'three_zone')
+                    ? Math.max(24, Math.min(82, studentDraftPos.y))
+                    : studentDraftPos.y;
+                html += `
+                    <div class="stance-dot my-dot" id="student-my-dot" style="left:${studentDraftPos.x}%;top:${yPos}%;background:${myColor};pointer-events:none;">
+                        <span class="dot-name-tag" style="background:var(--brand-dark);">你的位置</span>
+                    </div>
+                `;
+            }
+
+            layer.innerHTML = html;
+        }
+
+        function attachStudentBoardInteraction() {
+            const surface = document.getElementById('active-board-surface');
+            if (!surface) return;
+
+            function computeCoord(clientX, clientY) {
+                const rect = surface.getBoundingClientRect();
+                let x = ((clientX - rect.left) / rect.width) * 100;
+                let y = ((clientY - rect.top) / rect.height) * 100;
+                x = Math.max(3, Math.min(97, Number(x.toFixed(1))));
+                y = (syncedTopic.mode === 'spectrum' || syncedTopic.mode === 'three_zone')
+                    ? Math.max(24, Math.min(82, Number(y.toFixed(1))))
+                    : Math.max(6, Math.min(94, Number(y.toFixed(1))));
+                return { x, y };
+            }
+
+            function previewAt(clientX, clientY) {
+                studentDraftPos = computeCoord(clientX, clientY);
+                const textEl = document.getElementById('student-pos-text');
+                if (textEl && syncedTopic) {
+                    textEl.textContent = describePosition(syncedTopic, studentDraftPos.x, studentDraftPos.y);
+                }
+                updateStudentBoardDots();
+            }
+
+            surface.addEventListener('mousedown', (e) => {
+                isDraggingPin = true;
+                previewAt(e.clientX, e.clientY);
+            });
+
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+
+            function onMouseMove(e) {
+                if (!isDraggingPin) return;
+                previewAt(e.clientX, e.clientY);
+            }
+
+            function onMouseUp() {
+                if (!isDraggingPin) return;
+                isDraggingPin = false;
+                sendStudentPosition();
+            }
+
+            surface.addEventListener('touchstart', (e) => {
+                isDraggingPin = true;
+                const t = e.touches[0];
+                previewAt(t.clientX, t.clientY);
+                e.preventDefault();
+            }, { passive: false });
+
+            surface.addEventListener('touchmove', (e) => {
+                if (!isDraggingPin) return;
+                const t = e.touches[0];
+                previewAt(t.clientX, t.clientY);
+                e.preventDefault();
+            }, { passive: false });
+
+            surface.addEventListener('touchend', () => {
+                if (!isDraggingPin) return;
+                isDraggingPin = false;
+                sendStudentPosition();
+            });
+        }
+
+        function submitReasonUpdate() {
+            if (!syncedTopic || syncedTopic.isLocked) return;
+            if (!studentDraftPos) {
+                setStudentHint('<span style="color:#b45309;"><i class="fa-solid fa-hand-pointer"></i> 請先在上方圖板上點選你的立場位置！</span>');
+                return;
+            }
+            sendStudentPosition();
+        }
+
+        function sendStudentPosition() {
+            if (!syncedTopic || syncedTopic.isLocked || !studentDraftPos) return;
+            const reasonEl = document.getElementById('student-reason-input');
+            const reason = reasonEl ? reasonEl.value.trim().slice(0, 80) : '';
+
+            setStudentHint('<i class="fa-solid fa-paper-plane"></i> 傳送立場定位中...');
+            sendReliablePosition({
+                type: 'submit_position',
+                topicId: syncedTopic.id,
+                participantId,
+                name: getStudentName(),
+                x: studentDraftPos.x,
+                y: studentDraftPos.y,
+                reason
+            });
+        }
+
+        // ==========================================
+        // 工具函式
+        // ==========================================
+        function formatTime(isoString) {
+            try {
+                const d = new Date(isoString);
+                if (isNaN(d.getTime())) return '--:--';
+                return d.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+            } catch (e) {
+                return '--:--';
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/[^a-zA-Z0-9_-]/g, '');
+        }
+
+        // ==========================================
+        // 吉祥物拖曳控制代碼 (支援滑鼠與觸控事件)
+        // ==========================================
+        function handleMascotError(img) {
+            img.style.display = 'none';
+            const container = img.parentElement;
+            container.innerHTML = `
+                <div class="mascot-fallback">
+                    <i class="fa-solid fa-fish" style="font-size:1.7rem;margin-bottom:2px;"></i>
+                    <span style="font-size:10px;font-weight:bold;">ChillGuy</span>
+                </div>
+            `;
+        }
+
+        const mascot = document.getElementById('mascot-container');
+        let isDraggingMascot = false;
+        let startX, startY;
+
+        mascot.addEventListener('mousedown', dragStart);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', dragEnd);
+
+        mascot.addEventListener('touchstart', dragStart, { passive: false });
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('touchend', dragEnd);
+
+        function dragStart(e) {
+            isDraggingMascot = true;
+            mascot.style.cursor = 'grabbing';
+            const cx = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const cy = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+            const rect = mascot.getBoundingClientRect();
+            startX = cx - rect.left;
+            startY = cy - rect.top;
+            if (e.type === 'touchstart') e.preventDefault();
+        }
+
+        function drag(e) {
+            if (!isDraggingMascot) return;
+            const cx = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const cy = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+            const rect = mascot.getBoundingClientRect();
+            const maxX = window.innerWidth - rect.width;
+            const maxY = window.innerHeight - rect.height;
+            const x = Math.max(0, Math.min(cx - startX, maxX));
+            const y = Math.max(0, Math.min(cy - startY, maxY));
+            mascot.style.left = `${x}px`;
+            mascot.style.top = `${y}px`;
+            mascot.style.bottom = 'auto';
+            mascot.style.right = 'auto';
+            if (e.type === 'touchmove') e.preventDefault();
+        }
+
+        function dragEnd() {
+            isDraggingMascot = false;
+            mascot.style.cursor = 'grab';
+        }
+    </script>
+</body>
+</html>
