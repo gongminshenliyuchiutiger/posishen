@@ -11,8 +11,7 @@
     <!-- 引入圓體與中文黑體 -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
-    <!-- 即時直連傳輸與 QR Code 產生套件 -->
-    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <!-- QR Code 產生套件 -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
     <style>
@@ -1564,20 +1563,12 @@
     </div>
 
     <script>
+        // ==========================================
+        // 全域狀態、模式與模板庫
+        // ==========================================
         const urlParams = new URLSearchParams(window.location.search);
         const targetHostId = urlParams.get('host');
         const isStudentMode = Boolean(targetHostId);
-
-        const peerConfig = {
-            pingInterval: 5000,
-            config: {
-                iceServers: [
-                    { urls: 'stun:stun.cloudflare.com:3478' },
-                    { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' }
-                ]
-            }
-        };
 
         const modeMeta = {
             spectrum: { label: '雙端光譜', icon: 'fa-sliders' },
@@ -1666,9 +1657,6 @@
         };
 
         let stateVersion = 1;
-        let activeConnections = new Map();
-        let hostPeer = null;
-        let hostClaimRetries = 0;
         let currentRoomId = '';
         let customBaseUrl = '';
         let isLargeQr = false;
@@ -1678,8 +1666,14 @@
         let resetConfirmTimer = null;
         let resetArmed = false;
 
-        let studentPeer = null;
-        let hostConn = null;
+        // 分散式多通道狀態
+        let transportLibCache = { nostr: null, mqtt: null };
+        let hostChannels = []; // [{ name, room, syncAct, helloAct, posAct, ackAct, pingAct, pongAct, getRelaySockets }]
+        let hostConnectedPeers = new Map(); // `${chName}:${peerId}` -> { channel, peerId }
+        let hostRelayPollTimer = null;
+
+        let studentChannels = []; // active joining channels
+        let studentActiveLink = null; // { name, room, hostPeerId, syncAct, helloAct, posAct, ackAct, pingAct, pongAct }
         let participantId = '';
         let syncedTopic = null;
         let syncedPositions = [];
@@ -1687,9 +1681,9 @@
         let studentDraftPos = null;
         let lastRenderedTopicKey = '';
         let isDraggingPin = false;
-        let connectTimeoutTimer = null;
+        let studentFallbackTimer = null;
+        let studentTimeoutTimer = null;
         let studentHeartbeatTimer = null;
-        let studentRetryTimer = null;
         let lastPongAt = 0;
         let pendingAckMap = new Map();
         let lastStudentErrorReason = '';
@@ -1702,28 +1696,30 @@
             }
         });
 
-        function describePeerError(err) {
-            const t = (err && err.type) ? String(err.type) : 'unknown';
-            if (t === 'network' || t === 'socket-error' || t === 'socket-closed' || t === 'server-error') {
-                return { code: t, msg: `無法連上訊號伺服器 (${t})，請確認網路未封鎖外部連線或切換 4G/Wi-Fi` };
+        async function loadTransportLibs() {
+            if (!transportLibCache.nostr) {
+                try {
+                    transportLibCache.nostr = await import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm');
+                } catch (e) {
+                    try {
+                        transportLibCache.nostr = await import('https://esm.run/trystero@0.27.0');
+                    } catch (e2) {}
+                }
             }
-            if (t === 'webrtc') {
-                return { code: t, msg: `裝置直連受限 (${t})，請確認雙方連上同一 Wi-Fi 或手機熱點` };
+            if (!transportLibCache.mqtt) {
+                try {
+                    transportLibCache.mqtt = await import('https://cdn.jsdelivr.net/npm/@trystero-p2p/mqtt@0.27.0/+esm');
+                } catch (e) {
+                    try {
+                        transportLibCache.mqtt = await import('https://esm.run/@trystero-p2p/mqtt@0.27.0');
+                    } catch (e2) {}
+                }
             }
-            if (t === 'browser-incompatible') {
-                return { code: t, msg: `此瀏覽器不支援 (${t})，請改用 Chrome 或 Safari` };
-            }
-            if (t === 'ssl-unavailable') {
-                return { code: t, msg: `請改用 https:// 網址開啟 (${t})` };
-            }
-            if (t === 'invalid-id') {
-                return { code: t, msg: `代碼格式無效，請重新掃描大屏 QR Code` };
-            }
-            return { code: t, msg: `連線異常 (${t})` };
+            return transportLibCache;
         }
 
         // ==========================================
-        // 主控端初始化與本機暫存
+        // 主控端初始化與多通道收發
         // ==========================================
         function saveHostState() {
             try { sessionStorage.setItem('posi_board_state_v2', JSON.stringify(boardState)); } catch (e) {}
@@ -1761,11 +1757,11 @@
             renderHostAll();
             initScanPanelDrag();
             safeRenderQrCode();
-            setupHostPeer(currentRoomId);
+            setupHostChannels(currentRoomId);
 
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden && hostPeer && hostPeer.disconnected && !hostPeer.destroyed) {
-                    try { hostPeer.reconnect(); } catch (e) {}
+                if (!document.hidden) {
+                    checkHostRelayReady();
                 }
             });
         }
@@ -1885,144 +1881,157 @@
             badge.innerHTML = html;
         }
 
-        function setupHostPeer(roomId) {
-            if (typeof Peer === 'undefined') {
-                setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 離線模式');
-                return;
+        async function teardownHostChannels() {
+            clearInterval(hostRelayPollTimer);
+            hostConnectedPeers.clear();
+            const old = hostChannels;
+            hostChannels = [];
+            for (const ch of old) {
+                try { await ch.room.leave(); } catch (e) {}
             }
-            if (hostPeer) {
-                try { hostPeer.destroy(); } catch (e) {}
-            }
-            activeConnections.clear();
+        }
+
+        async function setupHostChannels(roomId) {
+            await teardownHostChannels();
             updateHostMetrics();
             setHostBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 準備中');
 
-            try {
-                hostPeer = new Peer(roomId, peerConfig);
-            } catch (e) {
-                setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線失敗');
+            const libs = await loadTransportLibs();
+            const strategies = [
+                { name: 'nostr', mod: libs.nostr, appId: 'posishen.gongminshen.nostr.v1' },
+                { name: 'mqtt', mod: libs.mqtt, appId: 'posishen.gongminshen.mqtt.v1' }
+            ];
+
+            for (const strat of strategies) {
+                if (!strat.mod || !strat.mod.joinRoom) continue;
+                try {
+                    const room = strat.mod.joinRoom({ appId: strat.appId, identity: 'none' }, roomId);
+                    const syncAct = room.makeAction('sync');
+                    const helloAct = room.makeAction('hello');
+                    const posAct = room.makeAction('pos');
+                    const ackAct = room.makeAction('ack');
+                    const pingAct = room.makeAction('ping');
+                    const pongAct = room.makeAction('pong');
+
+                    const ch = {
+                        name: strat.name,
+                        room,
+                        syncAct,
+                        helloAct,
+                        posAct,
+                        ackAct,
+                        pingAct,
+                        pongAct,
+                        getRelaySockets: strat.mod.getRelaySockets
+                    };
+                    hostChannels.push(ch);
+
+                    room.onPeerJoin(({ peerId }) => {
+                        hostConnectedPeers.set(`${ch.name}:${peerId}`, { ch, peerId });
+                        updateHostMetrics();
+                        setHostBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已就緒');
+                        syncAct.send({ version: stateVersion, state: buildPublicState() }, { target: peerId }).catch(() => {});
+                    });
+
+                    room.onPeerLeave(({ peerId }) => {
+                        hostConnectedPeers.delete(`${ch.name}:${peerId}`);
+                        updateHostMetrics();
+                    });
+
+                    helloAct.onMessage((_data, { peerId }) => {
+                        hostConnectedPeers.set(`${ch.name}:${peerId}`, { ch, peerId });
+                        updateHostMetrics();
+                        syncAct.send({ version: stateVersion, state: buildPublicState() }, { target: peerId }).catch(() => {});
+                    });
+
+                    pingAct.onMessage((data, { peerId }) => {
+                        const cv = Number((data && data.clientVersion) || 0);
+                        pongAct.send({
+                            version: stateVersion,
+                            state: cv !== stateVersion ? buildPublicState() : null
+                        }, { target: peerId }).catch(() => {});
+                    });
+
+                    posAct.onMessage((data, { peerId }) => {
+                        handleHostPositionMessage(ch, peerId, data);
+                    });
+
+                    room.onError((err) => {
+                        if (err && err.code === 'peer-connect-failed') {
+                            showModalToast('<span style="color:#b45309;">有裝置跨網段直連受限，建議連同 Wi-Fi</span>');
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            if (hostChannels.length === 0) {
+                setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 元件載入失敗');
                 return;
             }
 
-            hostPeer.on('open', (id) => {
-                hostClaimRetries = 0;
-                currentRoomId = id;
-                sessionStorage.setItem('posi_host_room_id', id);
-                safeRenderQrCode();
-                setHostBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已就緒');
-            });
-
-            hostPeer.on('connection', (conn) => {
-                activeConnections.set(conn.peer, conn);
-                updateHostMetrics();
-
-                conn.on('open', () => {
-                    try {
-                        conn.send({ type: 'state_sync', version: stateVersion, state: buildPublicState() });
-                    } catch (e) {}
-                });
-
-                conn.on('data', (data) => {
-                    if (!data || typeof data !== 'object') return;
-                    handleHostIncomingData(conn, data);
-                });
-
-                conn.on('close', () => {
-                    activeConnections.delete(conn.peer);
-                    updateHostMetrics();
-                });
-
-                conn.on('error', () => {
-                    activeConnections.delete(conn.peer);
-                    updateHostMetrics();
-                });
-            });
-
-            hostPeer.on('disconnected', () => {
-                setHostBadge('connecting', '<i class="fa-solid fa-rotate fa-spin"></i> 重連中');
-                setTimeout(() => {
-                    if (hostPeer && !hostPeer.destroyed) {
-                        try { hostPeer.reconnect(); } catch (e) {}
+            checkHostRelayReady();
+            let checks = 0;
+            hostRelayPollTimer = setInterval(() => {
+                checks++;
+                const openCount = checkHostRelayReady();
+                if (openCount > 0 || checks > 24) {
+                    if (openCount === 0 && checks > 24) {
+                        setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 訊號受阻');
                     }
-                }, 1200);
-            });
-
-            hostPeer.on('error', (err) => {
-                if (err.type === 'unavailable-id') {
-                    if (hostClaimRetries < 2) {
-                        hostClaimRetries++;
-                        setHostBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 恢復通道中');
-                        setTimeout(() => setupHostPeer(roomId), 1600);
-                    } else {
-                        hostClaimRetries = 0;
-                        currentRoomId = generateRoomId();
-                        sessionStorage.setItem('posi_host_room_id', currentRoomId);
-                        setupHostPeer(currentRoomId);
-                    }
-                } else {
-                    const info = describePeerError(err);
-                    setHostBadge('error', `<i class="fa-solid fa-triangle-exclamation"></i> 異常 (${info.code})`);
-                    showModalToast(`<span style="color:var(--rose);">${info.msg}</span>`);
+                    if (checks > 24) clearInterval(hostRelayPollTimer);
                 }
-            });
+            }, 500);
         }
 
-        function handleHostIncomingData(conn, data) {
-            if (data.type === 'ping') {
-                if (conn.open) {
+        function checkHostRelayReady() {
+            let openSockets = 0;
+            hostChannels.forEach(ch => {
+                if (typeof ch.getRelaySockets === 'function') {
                     try {
-                        conn.send({
-                            type: 'pong',
-                            version: stateVersion,
-                            state: Number(data.clientVersion || 0) !== stateVersion ? buildPublicState() : null
+                        const sockets = Object.values(ch.getRelaySockets() || {});
+                        sockets.forEach(ws => {
+                            if (ws && ws.readyState === 1) openSockets++;
                         });
                     } catch (e) {}
                 }
-                return;
+            });
+            if (openSockets > 0) {
+                setHostBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已就緒');
             }
+            return openSockets;
+        }
 
-            if (data.type === 'hello') {
-                if (conn.open) {
-                    try {
-                        conn.send({ type: 'state_sync', version: stateVersion, state: buildPublicState() });
-                    } catch (e) {}
+        function handleHostPositionMessage(ch, peerId, data) {
+            if (!data || typeof data !== 'object') return;
+            const topic = boardState.topics.find(t => t.id === data.topicId);
+            if (!topic || topic.isLocked) {
+                if (data.msgId) {
+                    ch.ackAct.send({ msgId: data.msgId, locked: true }, { target: peerId }).catch(() => {});
                 }
                 return;
             }
 
-            if (data.type === 'submit_position') {
-                const topic = boardState.topics.find(t => t.id === data.topicId);
-                if (!topic || topic.isLocked) {
-                    if (conn.open && data.msgId) {
-                        conn.send({ type: 'ack_pos', msgId: data.msgId, locked: true });
-                    }
-                    return;
-                }
+            const pid = String(data.participantId || peerId);
+            const name = String(data.name || '').trim().slice(0, 20) || '匿名參與者';
+            const reason = String(data.reason || '').trim().slice(0, 80);
+            const x = Math.max(3, Math.min(97, Number(data.x) || 50));
+            const y = Math.max(6, Math.min(94, Number(data.y) || 50));
+            const isUpdate = Boolean(topic.positions[pid]);
 
-                const pid = String(data.participantId || conn.peer);
-                const name = String(data.name || '').trim().slice(0, 20) || '匿名參與者';
-                const reason = String(data.reason || '').trim().slice(0, 80);
-                const x = Math.max(3, Math.min(97, Number(data.x) || 50));
-                const y = Math.max(6, Math.min(94, Number(data.y) || 50));
-                const isUpdate = Boolean(topic.positions[pid]);
+            topic.positions[pid] = {
+                participantId: pid,
+                name,
+                x,
+                y,
+                reason,
+                updatedAt: new Date().toISOString()
+            };
 
-                topic.positions[pid] = {
-                    participantId: pid,
-                    name,
-                    x,
-                    y,
-                    reason,
-                    updatedAt: new Date().toISOString()
-                };
+            renderHostAll();
+            broadcastState();
+            notifyFab(isUpdate ? '有同學調整了立場位置' : '收到 1 筆新立場定位');
 
-                renderHostAll();
-                broadcastState();
-                notifyFab(isUpdate ? '有同學調整了立場位置' : '收到 1 筆新立場定位');
-
-                if (conn.open) {
-                    conn.send({ type: 'ack_pos', msgId: data.msgId, topicId: topic.id });
-                }
-            }
+            ch.ackAct.send({ msgId: data.msgId, topicId: topic.id }, { target: peerId }).catch(() => {});
         }
 
         function getActiveTopic() {
@@ -2056,13 +2065,9 @@
         function broadcastState() {
             stateVersion++;
             saveHostState();
-            const payload = { type: 'state_sync', version: stateVersion, state: buildPublicState() };
-            activeConnections.forEach((conn, peerId) => {
-                if (conn && conn.open) {
-                    try { conn.send(payload); } catch (e) { activeConnections.delete(peerId); }
-                } else {
-                    activeConnections.delete(peerId);
-                }
+            const payload = { version: stateVersion, state: buildPublicState() };
+            hostChannels.forEach(ch => {
+                ch.syncAct.send(payload).catch(() => {});
             });
             updateHostMetrics();
         }
@@ -2070,7 +2075,7 @@
         function updateHostMetrics() {
             const topic = getActiveTopic();
             const posCount = topic ? Object.keys(topic.positions).length : 0;
-            document.getElementById('connected-count').textContent = activeConnections.size;
+            document.getElementById('connected-count').textContent = hostConnectedPeers.size;
             document.getElementById('topic-pos-count').textContent = posCount;
             document.getElementById('fab-badge-count').textContent = posCount;
         }
@@ -2091,11 +2096,10 @@
         }
 
         function recreateHostRoom() {
-            hostClaimRetries = 0;
             currentRoomId = generateRoomId();
             sessionStorage.setItem('posi_host_room_id', currentRoomId);
-            setupHostPeer(currentRoomId);
             safeRenderQrCode();
+            setupHostChannels(currentRoomId);
             showModalToast('<i class="fa-solid fa-circle-check"></i> 已更換代碼');
         }
 
@@ -2865,7 +2869,7 @@
         }
 
         // ==========================================
-        // 參與者手機端邏輯 (含詳細診斷、心跳保活、可靠傳送)
+        // 參與者手機端邏輯 (分散式雙備援自動切換)
         // ==========================================
         function initStudentMode() {
             participantId = sessionStorage.getItem('posi_student_id');
@@ -2900,9 +2904,8 @@
                 verifyStudentConnection();
             });
 
-            // 立即渲染等待狀態，避免出現空白卡片
             renderStudentStage();
-            setupStudentPeer();
+            setupStudentChannels();
         }
 
         function getStudentName() {
@@ -2919,148 +2922,159 @@
             badge.innerHTML = html;
         }
 
-        function setupStudentPeer() {
-            lastStudentErrorReason = '';
-            if (typeof Peer === 'undefined') {
-                lastStudentErrorReason = '連線元件載入失敗，請檢查網路後重整';
-                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 元件載入失敗');
-                renderStudentStage();
-                return;
-            }
-            if (studentPeer) {
-                try { studentPeer.destroy(); } catch (e) {}
-            }
-            setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 連線中');
-            document.getElementById('btn-student-reconnect').style.display = 'none';
-
-            studentPeer = new Peer(peerConfig);
-            studentPeer.on('open', () => connectToHost());
-            studentPeer.on('disconnected', () => {
-                if (studentPeer && !studentPeer.destroyed) {
-                    try { studentPeer.reconnect(); } catch (e) {}
-                }
-            });
-            studentPeer.on('error', (err) => {
-                if (err.type === 'peer-unavailable') {
-                    lastStudentErrorReason = '找不到此代碼的大屏畫面，請確認大屏已開啟且代碼正確';
-                    setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 等待大屏連線中');
-                    renderStudentStage();
-                    scheduleStudentReconnect(2200);
-                } else {
-                    const info = describePeerError(err);
-                    lastStudentErrorReason = info.msg;
-                    setStudentBadge('error', `<i class="fa-solid fa-triangle-exclamation"></i> 連線異常 (${info.code})`);
-                    setStudentHint(`<span style="color:var(--rose);"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(info.msg)}</span>`);
-                    document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
-                    renderStudentStage();
-                }
-            });
-        }
-
-        function scheduleStudentReconnect(delayMs) {
-            clearTimeout(studentRetryTimer);
-            studentRetryTimer = setTimeout(() => reconnectToHost(false), delayMs);
-        }
-
-        function connectToHost() {
-            clearTimeout(connectTimeoutTimer);
+        async function teardownStudentChannels() {
+            clearTimeout(studentFallbackTimer);
+            clearTimeout(studentTimeoutTimer);
             clearInterval(studentHeartbeatTimer);
-            setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 連線中');
-
-            if (hostConn) {
-                try { hostConn.close(); } catch (e) {}
+            studentActiveLink = null;
+            const old = studentChannels;
+            studentChannels = [];
+            for (const ch of old) {
+                try { await ch.room.leave(); } catch (e) {}
             }
-            hostConn = studentPeer.connect(targetHostId, { reliable: true });
+        }
 
-            connectTimeoutTimer = setTimeout(() => {
-                if (!hostConn || !hostConn.open) {
-                    lastStudentErrorReason = '連線逾時，可能為跨網段或校園防火牆阻擋，建議改連同一 Wi-Fi 或手機熱點';
-                    setStudentBadge('error', '<i class="fa-solid fa-clock"></i> 連線逾時');
-                    setStudentHint(`<span style="color:var(--rose);"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(lastStudentErrorReason)}</span>`);
-                    document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
-                    renderStudentStage();
-                }
-            }, 9000);
+        async function joinStudentStrategy(strat) {
+            if (!strat.mod || !strat.mod.joinRoom) return;
+            try {
+                const room = strat.mod.joinRoom({ appId: strat.appId, identity: 'none' }, targetHostId);
+                const syncAct = room.makeAction('sync');
+                const helloAct = room.makeAction('hello');
+                const posAct = room.makeAction('pos');
+                const ackAct = room.makeAction('ack');
+                const pingAct = room.makeAction('ping');
+                const pongAct = room.makeAction('pong');
 
-            hostConn.on('open', () => {
-                clearTimeout(connectTimeoutTimer);
-                lastPongAt = Date.now();
-                lastStudentErrorReason = '';
-                setStudentBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已即時連線');
-                setStudentHint('<i class="fa-solid fa-hand-pointer"></i> 在下方圖板上點擊或拖曳定位你的立場');
-                document.getElementById('btn-student-reconnect').style.display = 'none';
-                hostConn.send({ type: 'hello' });
-                flushPendingPositions();
-                startStudentHeartbeat();
-            });
+                const ch = { name: strat.name, room, syncAct, helloAct, posAct, ackAct, pingAct, pongAct };
+                studentChannels.push(ch);
 
-            hostConn.on('data', (data) => {
-                if (!data || typeof data !== 'object') return;
-                lastPongAt = Date.now();
+                room.onPeerJoin(({ peerId }) => {
+                    helloAct.send({ participantId }, { target: peerId }).catch(() => {});
+                });
 
-                if (data.msgId && pendingAckMap.has(data.msgId)) {
-                    const entry = pendingAckMap.get(data.msgId);
-                    clearTimeout(entry.timer);
-                    pendingAckMap.delete(data.msgId);
-                }
-
-                if (data.type === 'state_sync' && data.state) {
+                syncAct.onMessage((data, { peerId }) => {
+                    if (!data || typeof data !== 'object') return;
+                    activateStudentLink(ch, peerId);
+                    lastPongAt = Date.now();
                     if (typeof data.version === 'number') localStateVersion = data.version;
-                    syncedTopic = data.state.topic;
-                    syncedPositions = data.state.positions || [];
-                    renderStudentStage();
-                } else if (data.type === 'pong') {
-                    if (data.state && typeof data.version === 'number' && data.version !== localStateVersion) {
+                    if (data.state) {
+                        syncedTopic = data.state.topic;
+                        syncedPositions = data.state.positions || [];
+                        renderStudentStage();
+                    }
+                });
+
+                pongAct.onMessage((data) => {
+                    lastPongAt = Date.now();
+                    if (data && data.state && typeof data.version === 'number' && data.version !== localStateVersion) {
                         localStateVersion = data.version;
                         syncedTopic = data.state.topic;
                         syncedPositions = data.state.positions || [];
                         renderStudentStage();
                     }
-                } else if (data.type === 'ack_pos') {
-                    setStudentHint(data.locked
+                });
+
+                ackAct.onMessage((data) => {
+                    lastPongAt = Date.now();
+                    if (data && data.msgId && pendingAckMap.has(data.msgId)) {
+                        const entry = pendingAckMap.get(data.msgId);
+                        clearTimeout(entry.timer);
+                        pendingAckMap.delete(data.msgId);
+                    }
+                    setStudentHint(data && data.locked
                         ? '<span style="color:#b45309;"><i class="fa-solid fa-lock"></i> 主講人已鎖定立場定位</span>'
                         : '<span style="color:var(--emerald);"><i class="fa-solid fa-circle-check"></i> 你的立場已送達大屏！（拖曳可調整）</span>');
-                }
-            });
+                });
+            } catch (e) {}
+        }
 
-            hostConn.on('close', () => {
-                clearInterval(studentHeartbeatTimer);
-                setStudentBadge('error', '<i class="fa-solid fa-link-slash"></i> 連線中斷');
-                document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
-                scheduleStudentReconnect(2500);
-            });
+        function activateStudentLink(ch, hostPeerId) {
+            const firstActivation = !studentActiveLink;
+            studentActiveLink = { ...ch, hostPeerId };
+            clearTimeout(studentFallbackTimer);
+            clearTimeout(studentTimeoutTimer);
+            lastStudentErrorReason = '';
+            setStudentBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已即時連線');
+            document.getElementById('btn-student-reconnect').style.display = 'none';
 
-            hostConn.on('error', (err) => {
-                clearInterval(studentHeartbeatTimer);
-                const info = describePeerError(err);
-                lastStudentErrorReason = info.msg;
-                setStudentBadge('error', `<i class="fa-solid fa-triangle-exclamation"></i> 連線失敗 (${info.code})`);
+            if (firstActivation) {
+                setStudentHint('<i class="fa-solid fa-hand-pointer"></i> 在下方圖板上點擊或拖曳定位你的立場');
+                // 離開未使用的備援通道，維持單一潔淨連線
+                const unused = studentChannels.filter(item => item.room !== ch.room);
+                studentChannels = [ch];
+                unused.forEach(item => {
+                    try { item.room.leave(); } catch (e) {}
+                });
+                flushPendingPositions();
+                startStudentHeartbeat();
+            }
+        }
+
+        async function setupStudentChannels() {
+            await teardownStudentChannels();
+            lastStudentErrorReason = '';
+            setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 連線中');
+            document.getElementById('btn-student-reconnect').style.display = 'none';
+            renderStudentStage();
+
+            const libs = await loadTransportLibs();
+            if (!libs.nostr && !libs.mqtt) {
+                lastStudentErrorReason = '連線元件載入失敗，請檢查網路後重整';
+                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 元件載入失敗');
                 document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
                 renderStudentStage();
-            });
+                return;
+            }
+
+            // 同時啟動主通道與備援通道加速配對
+            if (libs.nostr) {
+                await joinStudentStrategy({ name: 'nostr', mod: libs.nostr, appId: 'posishen.gongminshen.nostr.v1' });
+            }
+            if (libs.mqtt) {
+                studentFallbackTimer = setTimeout(() => {
+                    if (!studentActiveLink) {
+                        joinStudentStrategy({ name: 'mqtt', mod: libs.mqtt, appId: 'posishen.gongminshen.mqtt.v1' });
+                    }
+                }, 1200);
+            }
+
+            studentTimeoutTimer = setTimeout(() => {
+                if (!studentActiveLink) {
+                    lastStudentErrorReason = '尚未連上大屏：請確認電腦大屏已開啟本頁面，或改連同一 Wi-Fi／手機熱點後重試';
+                    setStudentBadge('error', '<i class="fa-solid fa-clock"></i> 等待大屏逾時');
+                    setStudentHint(`<span style="color:var(--rose);"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(lastStudentErrorReason)}</span>`);
+                    document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                    renderStudentStage();
+                }
+            }, 13000);
         }
 
         function startStudentHeartbeat() {
             clearInterval(studentHeartbeatTimer);
             studentHeartbeatTimer = setInterval(() => {
-                if (!hostConn || !hostConn.open) {
+                if (!studentActiveLink) return;
+                if (Date.now() - lastPongAt > 14000) {
                     reconnectToHost(false);
                     return;
                 }
-                if (Date.now() - lastPongAt > 11000) {
-                    reconnectToHost(false);
-                    return;
-                }
-                try { hostConn.send({ type: 'ping', clientVersion: localStateVersion }); } catch (e) { reconnectToHost(false); }
-            }, 4000);
+                studentActiveLink.pingAct.send(
+                    { clientVersion: localStateVersion },
+                    { target: studentActiveLink.hostPeerId }
+                ).catch(() => {});
+            }, 4500);
         }
 
         function verifyStudentConnection() {
-            if (!hostConn || !hostConn.open) {
+            if (!studentActiveLink) {
                 reconnectToHost(false);
                 return;
             }
-            try { hostConn.send({ type: 'ping', clientVersion: localStateVersion }); } catch (e) { reconnectToHost(false); }
+            studentActiveLink.pingAct.send(
+                { clientVersion: localStateVersion },
+                { target: studentActiveLink.hostPeerId }
+            ).catch(() => {
+                reconnectToHost(false);
+            });
         }
 
         function reconnectToHost(manual) {
@@ -3069,11 +3083,7 @@
                 setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 重新連線中');
                 renderStudentStage();
             }
-            if (studentPeer && !studentPeer.destroyed && studentPeer.open) {
-                connectToHost();
-            } else {
-                setupStudentPeer();
-            }
+            setupStudentChannels();
         }
 
         function sendReliablePosition(payload) {
@@ -3085,8 +3095,11 @@
         }
 
         function attemptSendPos(msgId, entry) {
-            if (hostConn && hostConn.open) {
-                try { hostConn.send(entry.payload); } catch (e) {}
+            if (studentActiveLink) {
+                studentActiveLink.posAct.send(
+                    entry.payload,
+                    { target: studentActiveLink.hostPeerId }
+                ).catch(() => {});
             } else {
                 reconnectToHost(false);
             }
@@ -3095,20 +3108,22 @@
                 if (!pendingAckMap.has(msgId)) return;
                 if (entry.retries < 3) {
                     entry.retries++;
-                    reconnectToHost(false);
+                    if (!studentActiveLink) reconnectToHost(false);
                     attemptSendPos(msgId, entry);
                 } else {
                     pendingAckMap.delete(msgId);
                     setStudentHint('<span style="color:var(--rose);"><i class="fa-solid fa-triangle-exclamation"></i> 傳送逾時，請點擊重連後再試</span>');
                 }
-            }, 2200);
+            }, 2500);
         }
 
         function flushPendingPositions() {
+            if (!studentActiveLink) return;
             pendingAckMap.forEach((entry) => {
-                if (hostConn && hostConn.open) {
-                    try { hostConn.send(entry.payload); } catch (e) {}
-                }
+                studentActiveLink.posAct.send(
+                    entry.payload,
+                    { target: studentActiveLink.hostPeerId }
+                ).catch(() => {});
             });
         }
 
