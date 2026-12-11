@@ -50,9 +50,6 @@
             overflow-x: hidden;
         }
 
-        /* ==========================================
-           頁首與操作區
-           ========================================== */
         header {
             text-align: center;
             width: 100%;
@@ -152,7 +149,6 @@
 
         .btn-ui.danger:hover { background: #fee2e2; }
 
-        /* 議題切換條 */
         .topic-strip {
             display: flex;
             flex-wrap: wrap;
@@ -197,7 +193,6 @@
             flex-shrink: 0;
         }
 
-        /* 當前議題標題 */
         .stage-header {
             display: flex;
             flex-wrap: wrap;
@@ -247,7 +242,6 @@
 
         .board-surface.interactive { cursor: crosshair; }
 
-        /* 1. 雙端光譜 */
         .board-spectrum {
             height: 180px;
             background: linear-gradient(90deg, rgba(239, 68, 68, 0.14) 0%, rgba(241, 245, 249, 0.7) 50%, rgba(16, 185, 129, 0.16) 100%);
@@ -294,7 +288,6 @@
         .spectrum-end-label.center { left: 50%; transform: translateX(-50%); color: #64748b; font-size: 0.8rem; }
         .spectrum-end-label.right { right: 14px; color: #059669; }
 
-        /* 2. 三區立場光譜 */
         .board-three {
             height: 200px;
             display: grid;
@@ -322,7 +315,6 @@
         .zone-col.z-mid { background: rgba(148, 163, 184, 0.08); color: #475569; }
         .zone-col.z-right { background: rgba(16, 185, 129, 0.09); color: #059669; }
 
-        /* 3. 五階刻度光譜 */
         .board-five {
             height: 210px;
             display: grid;
@@ -335,7 +327,6 @@
         .zone-col.z-f4 { background: rgba(59, 130, 246, 0.09); color: #1d4ed8; }
         .zone-col.z-f5 { background: rgba(16, 185, 129, 0.11); color: #047857; }
 
-        /* 4. 四象限立場板 (2x2) */
         .board-quad-cards {
             height: 360px;
             display: grid;
@@ -372,7 +363,6 @@
             font-size: 0.9rem;
         }
 
-        /* 5. 雙軸 XY 座標象限 */
         .board-xy {
             height: 380px;
             background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.06) 0%, rgba(248, 250, 252, 0.9) 75%);
@@ -418,7 +408,6 @@
         .xy-label.left { left: 12px; top: 50%; transform: translateY(-50%); color: #dc2626; }
         .xy-label.right { right: 12px; top: 50%; transform: translateY(-50%); color: #059669; }
 
-        /* 6. 同心圓共識靶心 (正方形確保圓形比例一致) */
         .board-bullseye-outer {
             width: 100%;
             display: flex;
@@ -476,14 +465,10 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
         }
 
-        .ring-inner .ring-label {
-            margin-top: 0;
-            color: #047857;
-        }
+        .ring-inner .ring-label { margin-top: 0; color: #047857; }
         .ring-mid .ring-label { color: #1d4ed8; }
         .ring-outer .ring-label { color: #b45309; }
 
-        /* 圓點圖層與定位圓點 */
         .dots-layer {
             position: absolute;
             inset: 0;
@@ -549,7 +534,6 @@
             transition: left 0.4s ease, top 0.4s ease;
         }
 
-        /* 懸停定位點時顯示姓名與理由之浮動氣泡 */
         .dot-hover-tooltip {
             position: absolute;
             z-index: 40;
@@ -568,24 +552,11 @@
         }
 
         .dot-hover-tooltip.show { display: flex; }
-
-        .dot-hover-tooltip.below {
-            transform: translate(-50%, 16px);
-        }
-
-        .dot-hover-tooltip.align-left {
-            transform: translate(-15%, calc(-100% - 14px));
-        }
-        .dot-hover-tooltip.below.align-left {
-            transform: translate(-15%, 16px);
-        }
-
-        .dot-hover-tooltip.align-right {
-            transform: translate(-85%, calc(-100% - 14px));
-        }
-        .dot-hover-tooltip.below.align-right {
-            transform: translate(-85%, 16px);
-        }
+        .dot-hover-tooltip.below { transform: translate(-50%, 16px); }
+        .dot-hover-tooltip.align-left { transform: translate(-15%, calc(-100% - 14px)); }
+        .dot-hover-tooltip.below.align-left { transform: translate(-15%, 16px); }
+        .dot-hover-tooltip.align-right { transform: translate(-85%, calc(-100% - 14px)); }
+        .dot-hover-tooltip.below.align-right { transform: translate(-85%, 16px); }
 
         .tooltip-head {
             display: flex;
@@ -611,7 +582,6 @@
             word-break: break-word;
         }
 
-        /* 點擊固定詳情條 (適合觸控白板) */
         .dot-detail-bar {
             margin-top: 12px;
             background: #f8fafc;
@@ -627,7 +597,6 @@
 
         .dot-detail-bar.show { display: flex; }
 
-        /* 區間人數統計條 */
         .zone-stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
@@ -1146,9 +1115,6 @@
             color: white;
         }
 
-        /* ==========================================
-           系統底部資料操作列 & 頁尾
-           ========================================== */
         .session-footer-bar {
             width: 100%;
             max-width: 1060px;
@@ -1187,9 +1153,6 @@
             margin: 4px 0 0 0;
         }
 
-        /* ==========================================
-           左下角吉祥物 (懸停霓虹發光抖動 + 可拖曳)
-           ========================================== */
         #mascot-container {
             position: fixed;
             bottom: 18px;
@@ -1250,9 +1213,6 @@
             100% { filter: drop-shadow(0 0 8px #ff007f) drop-shadow(0 0 20px #ff007f); }
         }
 
-        /* ==========================================
-           響應式設計 (手機 / 平板)
-           ========================================== */
         @media (max-width: 640px) {
             body { padding: 12px 12px 84px 12px; }
             header h1 { font-size: 1.75rem; }
@@ -1480,7 +1440,6 @@
                 <input type="text" id="new-topic-title" maxlength="120" placeholder="例如：學校應該全面開放AI輔助做作業嗎？" onkeydown="if(event.key==='Enter') confirmCreateTopic()">
             </div>
 
-            <!-- 雙端光譜 / 三區標籤設定 -->
             <div id="cfg-spectrum-fields">
                 <div class="two-col-inputs">
                     <div class="form-field">
@@ -1498,7 +1457,6 @@
                 </div>
             </div>
 
-            <!-- 五階刻度設定 -->
             <div id="cfg-five-fields" style="display:none;">
                 <div class="five-col-inputs">
                     <div class="form-field">
@@ -1524,7 +1482,6 @@
                 </div>
             </div>
 
-            <!-- 四象限 (2x2 四格) 設定 -->
             <div id="cfg-quad-fields" style="display:none;">
                 <div class="two-col-inputs">
                     <div class="form-field">
@@ -1546,7 +1503,6 @@
                 </div>
             </div>
 
-            <!-- 雙軸 XY 座標設定 -->
             <div id="cfg-xy-fields" style="display:none;">
                 <div class="two-col-inputs">
                     <div class="form-field">
@@ -1568,7 +1524,6 @@
                 </div>
             </div>
 
-            <!-- 同心圓共識靶心設定 -->
             <div id="cfg-bullseye-fields" style="display:none;">
                 <div class="form-field">
                     <label for="cfg-b-inner">內圈（核心位置）</label>
@@ -1609,19 +1564,17 @@
     </div>
 
     <script>
-        // ==========================================
-        // 全域狀態、模式與模板庫
-        // ==========================================
         const urlParams = new URLSearchParams(window.location.search);
         const targetHostId = urlParams.get('host');
         const isStudentMode = Boolean(targetHostId);
 
         const peerConfig = {
+            pingInterval: 5000,
             config: {
                 iceServers: [
+                    { urls: 'stun:stun.cloudflare.com:3478' },
                     { urls: 'stun:stun.l.google.com:19302' },
-                    { urls: 'stun:stun1.l.google.com:19302' },
-                    { urls: 'stun:stun2.l.google.com:19302' }
+                    { urls: 'stun:stun1.l.google.com:19302' }
                 ]
             }
         };
@@ -1635,132 +1588,75 @@
             bullseye: { label: '共識靶心', icon: 'fa-bullseye' }
         };
 
-        // 9 組快速套用模板
         const templatePresets = [
             {
-                key: 'agree_spectrum',
-                name: '同意度光譜',
-                icon: 'fa-sliders',
-                mode: 'spectrum',
-                title: '你是否支持這項提案？',
-                labels: { left: '不同意', mid: '中立', right: '同意' }
+                key: 'agree_spectrum', name: '同意度光譜', icon: 'fa-sliders', mode: 'spectrum',
+                title: '你是否支持這項提案？', labels: { left: '不同意', mid: '中立', right: '同意' }
             },
             {
-                key: 'four_agree',
-                name: '四象限表態',
-                icon: 'fa-table-cells-large',
-                mode: 'quad_cards',
-                title: '對於這個想法，你的立場偏向哪一區？',
-                labels: { tl: '非常同意', tr: '同意', bl: '不同意', br: '非常不同意' }
+                key: 'four_agree', name: '四象限表態', icon: 'fa-table-cells-large', mode: 'quad_cards',
+                title: '對於這個想法，你的立場偏向哪一區？', labels: { tl: '非常同意', tr: '同意', bl: '不同意', br: '非常不同意' }
             },
             {
-                key: 'five_likert',
-                name: '五階量表',
-                icon: 'fa-chart-bar',
-                mode: 'five_scale',
-                title: '你對今天課程內容的掌握程度為何？',
-                labels: { f1: '完全不懂', f2: '有點吃力', f3: '普通尚可', f4: '大致理解', f5: '完全掌握' }
+                key: 'five_likert', name: '五階量表', icon: 'fa-chart-bar', mode: 'five_scale',
+                title: '你對今天課程內容的掌握程度為何？', labels: { f1: '完全不懂', f2: '有點吃力', f3: '普通尚可', f4: '大致理解', f5: '完全掌握' }
             },
             {
-                key: 'eisenhower',
-                name: '重要 × 急迫',
-                icon: 'fa-clock',
-                mode: 'xy_quadrant',
-                title: '這項工作任務的優先順序定位',
-                labels: { left: '不急迫', right: '很急迫', top: '很重要', bottom: '較不重要' }
+                key: 'eisenhower', name: '重要 × 急迫', icon: 'fa-clock', mode: 'xy_quadrant',
+                title: '這項工作任務的優先順序定位', labels: { left: '不急迫', right: '很急迫', top: '很重要', bottom: '較不重要' }
             },
             {
-                key: 'stance_confidence',
-                name: '立場 × 把握度',
-                icon: 'fa-crosshairs',
-                mode: 'xy_quadrant',
-                title: '這項政策對大多數人來說利大於弊',
-                labels: { left: '不同意', right: '同意', top: '非常確定', bottom: '還在猶豫' }
+                key: 'stance_confidence', name: '立場 × 把握度', icon: 'fa-crosshairs', mode: 'xy_quadrant',
+                title: '這項政策對大多數人來說利大於弊', labels: { left: '不同意', right: '同意', top: '非常確定', bottom: '還在猶豫' }
             },
             {
-                key: 'mood_meter',
-                name: '情緒能量象限',
-                icon: 'fa-face-smile',
-                mode: 'xy_quadrant',
-                title: '你此刻的身心狀態與能量位於哪裡？',
-                labels: { left: '負向煩躁', right: '正向愉快', top: '能量滿滿', bottom: '疲憊放鬆' }
+                key: 'mood_meter', name: '情緒能量象限', icon: 'fa-face-smile', mode: 'xy_quadrant',
+                title: '你此刻的身心狀態與能量位於哪裡？', labels: { left: '負向煩躁', right: '正向愉快', top: '能量滿滿', bottom: '疲憊放鬆' }
             },
             {
-                key: 'idea_matrix',
-                name: '創意 × 可行性',
-                icon: 'fa-lightbulb',
-                mode: 'xy_quadrant',
-                title: '針對這個提案點子的綜合評估',
-                labels: { left: '保守傳統', right: '大膽創新', top: '容易執行', bottom: '執行困難' }
+                key: 'idea_matrix', name: '創意 × 可行性', icon: 'fa-lightbulb', mode: 'xy_quadrant',
+                title: '針對這個提案點子的綜合評估', labels: { left: '保守傳統', right: '大膽創新', top: '容易執行', bottom: '執行困難' }
             },
             {
-                key: 'three_debate',
-                name: '三向辯論分流',
-                icon: 'fa-scale-balanced',
-                mode: 'three_zone',
-                title: '你支持全面取消紙本聯絡簿嗎？',
-                labels: { left: '反對取消', mid: '雙軌並行', right: '支持取消' }
+                key: 'three_debate', name: '三向辯論分流', icon: 'fa-scale-balanced', mode: 'three_zone',
+                title: '你支持全面取消紙本聯絡簿嗎？', labels: { left: '反對取消', mid: '雙軌並行', right: '支持取消' }
             },
             {
-                key: 'consensus_target',
-                name: '共識靶心圖',
-                icon: 'fa-bullseye',
-                mode: 'bullseye',
-                title: '這個解決方案有多貼近我們的核心目標？',
-                labels: { inner: '高度認同', mid: '部分認同', outer: '保留觀望' }
+                key: 'consensus_target', name: '共識靶心圖', icon: 'fa-bullseye', mode: 'bullseye',
+                title: '這個解決方案有多貼近我們的核心目標？', labels: { inner: '高度認同', mid: '部分認同', outer: '保留觀望' }
             }
         ];
 
         const defaultTopics = [
             {
-                id: 'topic-demo-1',
-                mode: 'spectrum',
+                id: 'topic-demo-1', mode: 'spectrum',
                 title: 'AI 工具應該全面開放於課堂考試使用嗎？',
                 labels: { left: '不同意', mid: '中立', right: '同意' },
-                isLocked: false,
-                showResults: true,
-                showNames: false,
-                positions: {}
+                isLocked: false, showResults: true, showNames: false, positions: {}
             },
             {
-                id: 'topic-demo-2',
-                mode: 'quad_cards',
+                id: 'topic-demo-2', mode: 'quad_cards',
                 title: '高中職以下學校應該全面延後上學時間至 9:00',
                 labels: { tl: '非常同意', tr: '同意', bl: '不同意', br: '非常不同意' },
-                isLocked: false,
-                showResults: true,
-                showNames: false,
-                positions: {}
+                isLocked: false, showResults: true, showNames: false, positions: {}
             },
             {
-                id: 'topic-demo-3',
-                mode: 'xy_quadrant',
+                id: 'topic-demo-3', mode: 'xy_quadrant',
                 title: '班級推動「無手機自律公約」評估',
                 labels: { left: '不同意', right: '同意', top: '執行容易', bottom: '執行困難' },
-                isLocked: false,
-                showResults: true,
-                showNames: false,
-                positions: {}
+                isLocked: false, showResults: true, showNames: false, positions: {}
             },
             {
-                id: 'topic-demo-4',
-                mode: 'five_scale',
+                id: 'topic-demo-4', mode: 'five_scale',
                 title: '我對目前專題分組的進行方向感到滿意',
                 labels: { f1: '非常不同意', f2: '不同意', f3: '普通中立', f4: '同意', f5: '非常同意' },
-                isLocked: false,
-                showResults: true,
-                showNames: false,
-                positions: {}
+                isLocked: false, showResults: true, showNames: false, positions: {}
             },
             {
-                id: 'topic-demo-5',
-                mode: 'bullseye',
+                id: 'topic-demo-5', mode: 'bullseye',
                 title: '這個方案有多貼近我們班級的核心共識？',
                 labels: { inner: '高度認同', mid: '部分認同', outer: '保留觀望' },
-                isLocked: false,
-                showResults: true,
-                showNames: false,
-                positions: {}
+                isLocked: false, showResults: true, showNames: false, positions: {}
             }
         ];
 
@@ -1782,7 +1678,6 @@
         let resetConfirmTimer = null;
         let resetArmed = false;
 
-        // 參與者端狀態
         let studentPeer = null;
         let hostConn = null;
         let participantId = '';
@@ -1797,6 +1692,7 @@
         let studentRetryTimer = null;
         let lastPongAt = 0;
         let pendingAckMap = new Map();
+        let lastStudentErrorReason = '';
 
         window.addEventListener('DOMContentLoaded', () => {
             if (isStudentMode) {
@@ -1806,13 +1702,31 @@
             }
         });
 
+        function describePeerError(err) {
+            const t = (err && err.type) ? String(err.type) : 'unknown';
+            if (t === 'network' || t === 'socket-error' || t === 'socket-closed' || t === 'server-error') {
+                return { code: t, msg: `無法連上訊號伺服器 (${t})，請確認網路未封鎖外部連線或切換 4G/Wi-Fi` };
+            }
+            if (t === 'webrtc') {
+                return { code: t, msg: `裝置直連受限 (${t})，請確認雙方連上同一 Wi-Fi 或手機熱點` };
+            }
+            if (t === 'browser-incompatible') {
+                return { code: t, msg: `此瀏覽器不支援 (${t})，請改用 Chrome 或 Safari` };
+            }
+            if (t === 'ssl-unavailable') {
+                return { code: t, msg: `請改用 https:// 網址開啟 (${t})` };
+            }
+            if (t === 'invalid-id') {
+                return { code: t, msg: `代碼格式無效，請重新掃描大屏 QR Code` };
+            }
+            return { code: t, msg: `連線異常 (${t})` };
+        }
+
         // ==========================================
         // 主控端初始化與本機暫存
         // ==========================================
         function saveHostState() {
-            try {
-                sessionStorage.setItem('posi_board_state_v2', JSON.stringify(boardState));
-            } catch (e) {}
+            try { sessionStorage.setItem('posi_board_state_v2', JSON.stringify(boardState)); } catch (e) {}
         }
 
         function loadHostState() {
@@ -1820,9 +1734,7 @@
                 const raw = sessionStorage.getItem('posi_board_state_v2');
                 if (raw) {
                     const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.topics)) {
-                        boardState = parsed;
-                    }
+                    if (parsed && Array.isArray(parsed.topics)) boardState = parsed;
                 }
             } catch (e) {}
         }
@@ -1830,9 +1742,7 @@
         function generateRoomId() {
             const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
             let code = '';
-            for (let i = 0; i < 6; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
+            for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
             return `pos-${code}`;
         }
 
@@ -2050,7 +1960,9 @@
                         setupHostPeer(currentRoomId);
                     }
                 } else {
-                    setHostBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 異常');
+                    const info = describePeerError(err);
+                    setHostBadge('error', `<i class="fa-solid fa-triangle-exclamation"></i> 異常 (${info.code})`);
+                    showModalToast(`<span style="color:var(--rose);">${info.msg}</span>`);
                 }
             });
         }
@@ -2175,7 +2087,7 @@
             const el = document.getElementById('modal-toast');
             el.innerHTML = html;
             clearTimeout(modalToastTimer);
-            modalToastTimer = setTimeout(() => { el.innerHTML = ''; }, 2600);
+            modalToastTimer = setTimeout(() => { el.innerHTML = ''; }, 3500);
         }
 
         function recreateHostRoom() {
@@ -2236,7 +2148,6 @@
                 if (r <= 32) return '#3b82f6';
                 return '#f59e0b';
             }
-            // spectrum
             if (x < 40) return '#ef4444';
             if (x <= 60) return '#64748b';
             return '#10b981';
@@ -2345,7 +2256,6 @@
                     </div>
                 `;
             }
-            // xy_quadrant
             return `
                 <div class="board-surface board-xy ${isInteractive ? 'interactive' : ''}" id="active-board-surface">
                     <div class="xy-axis-h"></div>
@@ -2414,7 +2324,6 @@
             const zoneLabel = describePosition(topic, pos.x, pos.y);
             const reasonText = pos.reason ? escapeHtml(pos.reason) : '（未填寫理由）';
 
-            // 計算相對於 board-wrapper 的座標百分比（同心圓為置中正方形，用實際像素位置最精確）
             const wRect = wrapper.getBoundingClientRect();
             const dRect = dotEl.getBoundingClientRect();
             const relX = ((dRect.left + dRect.width / 2 - wRect.left) / wRect.width) * 100;
@@ -2956,7 +2865,7 @@
         }
 
         // ==========================================
-        // 參與者手機端邏輯 (含心跳保活、可靠傳送、觸控定位)
+        // 參與者手機端邏輯 (含詳細診斷、心跳保活、可靠傳送)
         // ==========================================
         function initStudentMode() {
             participantId = sessionStorage.getItem('posi_student_id');
@@ -2991,6 +2900,8 @@
                 verifyStudentConnection();
             });
 
+            // 立即渲染等待狀態，避免出現空白卡片
+            renderStudentStage();
             setupStudentPeer();
         }
 
@@ -3009,8 +2920,11 @@
         }
 
         function setupStudentPeer() {
+            lastStudentErrorReason = '';
             if (typeof Peer === 'undefined') {
-                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線元件載入失敗');
+                lastStudentErrorReason = '連線元件載入失敗，請檢查網路後重整';
+                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 元件載入失敗');
+                renderStudentStage();
                 return;
             }
             if (studentPeer) {
@@ -3028,11 +2942,17 @@
             });
             studentPeer.on('error', (err) => {
                 if (err.type === 'peer-unavailable') {
+                    lastStudentErrorReason = '找不到此代碼的大屏畫面，請確認大屏已開啟且代碼正確';
                     setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 等待大屏連線中');
-                    scheduleStudentReconnect(2000);
+                    renderStudentStage();
+                    scheduleStudentReconnect(2200);
                 } else {
-                    setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線異常');
+                    const info = describePeerError(err);
+                    lastStudentErrorReason = info.msg;
+                    setStudentBadge('error', `<i class="fa-solid fa-triangle-exclamation"></i> 連線異常 (${info.code})`);
+                    setStudentHint(`<span style="color:var(--rose);"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(info.msg)}</span>`);
                     document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                    renderStudentStage();
                 }
             });
         }
@@ -3054,15 +2974,20 @@
 
             connectTimeoutTimer = setTimeout(() => {
                 if (!hostConn || !hostConn.open) {
+                    lastStudentErrorReason = '連線逾時，可能為跨網段或校園防火牆阻擋，建議改連同一 Wi-Fi 或手機熱點';
                     setStudentBadge('error', '<i class="fa-solid fa-clock"></i> 連線逾時');
+                    setStudentHint(`<span style="color:var(--rose);"><i class="fa-solid fa-circle-info"></i> ${escapeHtml(lastStudentErrorReason)}</span>`);
                     document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                    renderStudentStage();
                 }
             }, 9000);
 
             hostConn.on('open', () => {
                 clearTimeout(connectTimeoutTimer);
                 lastPongAt = Date.now();
+                lastStudentErrorReason = '';
                 setStudentBadge('ready', '<i class="fa-solid fa-circle-check"></i> 已即時連線');
+                setStudentHint('<i class="fa-solid fa-hand-pointer"></i> 在下方圖板上點擊或拖曳定位你的立場');
                 document.getElementById('btn-student-reconnect').style.display = 'none';
                 hostConn.send({ type: 'hello' });
                 flushPendingPositions();
@@ -3105,10 +3030,13 @@
                 scheduleStudentReconnect(2500);
             });
 
-            hostConn.on('error', () => {
+            hostConn.on('error', (err) => {
                 clearInterval(studentHeartbeatTimer);
-                setStudentBadge('error', '<i class="fa-solid fa-triangle-exclamation"></i> 連線失敗');
+                const info = describePeerError(err);
+                lastStudentErrorReason = info.msg;
+                setStudentBadge('error', `<i class="fa-solid fa-triangle-exclamation"></i> 連線失敗 (${info.code})`);
                 document.getElementById('btn-student-reconnect').style.display = 'inline-flex';
+                renderStudentStage();
             });
         }
 
@@ -3136,7 +3064,11 @@
         }
 
         function reconnectToHost(manual) {
-            if (manual) setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 重新連線中');
+            if (manual) {
+                lastStudentErrorReason = '';
+                setStudentBadge('connecting', '<i class="fa-solid fa-spinner fa-spin"></i> 重新連線中');
+                renderStudentStage();
+            }
             if (studentPeer && !studentPeer.destroyed && studentPeer.open) {
                 connectToHost();
             } else {
@@ -3197,12 +3129,10 @@
             const stage = document.getElementById('board-stage');
             if (!syncedTopic) {
                 lastRenderedTopicKey = '';
-                stage.innerHTML = `
-                    <div style="text-align:center;padding:42px 16px;color:var(--text-muted);">
-                        <i class="fa-solid fa-hourglass-half" style="font-size:2rem;opacity:0.4;display:block;margin-bottom:8px;"></i>
-                        等待主講人開啟立場議題...
-                    </div>
-                `;
+                const statusMsg = lastStudentErrorReason
+                    ? `<i class="fa-solid fa-triangle-exclamation" style="font-size:2rem;color:var(--rose);display:block;margin-bottom:8px;"></i><span style="color:var(--rose);font-weight:700;">${escapeHtml(lastStudentErrorReason)}</span><br><button type="button" class="btn-ui primary" style="margin-top:12px;" onclick="reconnectToHost(true)"><i class="fa-solid fa-rotate-right"></i> 點擊重試連線</button>`
+                    : `<i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:var(--brand-color);display:block;margin-bottom:8px;"></i><span>正在連線至大屏並載入立場議題...</span>`;
+                stage.innerHTML = `<div style="text-align:center;padding:34px 16px;color:var(--text-muted);">${statusMsg}</div>`;
                 return;
             }
 
@@ -3398,7 +3328,7 @@
         }
 
         // ==========================================
-        // 吉祥物拖曳控制代碼 (支援滑鼠與觸控事件)
+        // 吉祥物拖曳控制代碼
         // ==========================================
         function handleMascotError(img) {
             img.style.display = 'none';
